@@ -1,5 +1,9 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router'
+import type { ReactNode } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router'
 import AppShell, { Frame } from './components/AppShell'
+import { AuthProvider, useAuth } from './auth/AuthContext'
+import { ToastProvider } from './components/Toast'
+import { Mascot } from './components/ui'
 import Welcome from './pages/Welcome'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -12,25 +16,57 @@ import Installments from './pages/Installments'
 import Scan from './pages/Scan'
 import ScanMulti from './pages/ScanMulti'
 
+function Loading() {
+  return (
+    <Frame>
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3" role="status">
+        <Mascot size={88} className="animate-pulse" />
+        <p className="text-muted">กำลังโหลด…</p>
+      </div>
+    </Frame>
+  )
+}
+
+/** หน้าที่ต้องล็อกอินก่อน */
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, ready } = useAuth()
+  const loc = useLocation()
+  if (!ready) return <Loading />
+  if (!user) return <Navigate to="/welcome" replace state={{ from: loc.pathname }} />
+  return <>{children}</>
+}
+
+/** หน้าสำหรับคนที่ยังไม่ล็อกอิน */
+function GuestOnly({ children }: { children: ReactNode }) {
+  const { user, ready } = useAuth()
+  if (!ready) return <Loading />
+  if (user) return <Navigate to="/" replace />
+  return <Frame>{children}</Frame>
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/welcome" element={<Frame><Welcome /></Frame>} />
-        <Route path="/login" element={<Frame><Login /></Frame>} />
-        <Route path="/register" element={<Frame><Register /></Frame>} />
-        <Route element={<AppShell />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/summary" element={<Summary />} />
-          <Route path="/budget" element={<Budget />} />
-          <Route path="/wallets" element={<Wallets />} />
-        </Route>
-        <Route path="/add" element={<Frame><Add /></Frame>} />
-        <Route path="/installments" element={<Frame><Installments /></Frame>} />
-        <Route path="/scan" element={<Frame dark><Scan /></Frame>} />
-        <Route path="/scan/multi" element={<Frame><ScanMulti /></Frame>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AuthProvider>
+        <ToastProvider>
+          <Routes>
+            <Route path="/welcome" element={<GuestOnly><Welcome /></GuestOnly>} />
+            <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
+            <Route path="/register" element={<Frame><Register /></Frame>} />
+            <Route element={<RequireAuth><AppShell /></RequireAuth>}>
+              <Route path="/" element={<Home />} />
+              <Route path="/summary" element={<Summary />} />
+              <Route path="/budget" element={<Budget />} />
+              <Route path="/wallets" element={<Wallets />} />
+            </Route>
+            <Route path="/add" element={<RequireAuth><Frame><Add /></Frame></RequireAuth>} />
+            <Route path="/installments" element={<RequireAuth><Frame><Installments /></Frame></RequireAuth>} />
+            <Route path="/scan" element={<RequireAuth><Frame dark><Scan /></Frame></RequireAuth>} />
+            <Route path="/scan/multi" element={<RequireAuth><Frame><ScanMulti /></Frame></RequireAuth>} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ToastProvider>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

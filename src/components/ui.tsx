@@ -1,0 +1,309 @@
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
+import { ChevronLeft, Eye, EyeOff, X } from 'lucide-react'
+
+type BtnVariant = 'primary' | 'dark' | 'secondary' | 'outline' | 'coin'
+
+const BTN: Record<BtnVariant, string> = {
+  primary: 'bg-squirrel text-choco shadow-[0_8px_20px_rgba(232,134,46,0.28)]',
+  dark: 'bg-choco text-coin',
+  secondary: 'bg-sand text-choco',
+  outline: 'border border-line bg-card text-choco',
+  coin: 'bg-coin text-choco',
+}
+
+export function Button({
+  variant = 'primary',
+  className = '',
+  children,
+  ...rest
+}: { variant?: BtnVariant } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[18px] px-5 font-head text-[17px] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none ${BTN[variant]} ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function IconButton({
+  label,
+  children,
+  className = '',
+  ...rest
+}: { label: string; children: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card text-choco transition active:scale-95 ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function BackButton({ to, label = 'ย้อนกลับ', icon = 'back' }: { to?: string; label?: string; icon?: 'back' | 'close' }) {
+  const nav = useNavigate()
+  return (
+    <IconButton
+      label={label}
+      onClick={() => {
+        if (to) nav(to)
+        else if (window.history.length > 1) nav(-1)
+        else nav('/')
+      }}
+    >
+      {icon === 'close' ? <X size={22} /> : <ChevronLeft size={24} />}
+    </IconButton>
+  )
+}
+
+/** หัวหน้าแบบมีปุ่มย้อนกลับ ชื่อหน้าอยู่กลาง */
+export function TopBar({ title, left, right }: { title: string; left?: ReactNode; right?: ReactNode }) {
+  return (
+    <header className="flex items-center justify-between gap-2 px-4 pt-[calc(12px+env(safe-area-inset-top))] pb-2">
+      <div className="w-12">{left ?? <BackButton />}</div>
+      <h1 className="truncate font-head text-xl font-semibold">{title}</h1>
+      <div className="flex w-12 justify-end">{right}</div>
+    </header>
+  )
+}
+
+export function Field({
+  label,
+  error,
+  right,
+  className = '',
+  ...rest
+}: { label: string; error?: string; right?: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId()
+  return (
+    <div className={className}>
+      <div className="mb-2 flex items-end justify-between">
+        <label htmlFor={id} className="font-head text-[15px] font-medium">
+          {label}
+        </label>
+        {right}
+      </div>
+      <input
+        id={id}
+        aria-invalid={!!error}
+        aria-describedby={error ? id + '-err' : undefined}
+        className={`h-[52px] w-full rounded-2xl border bg-card px-4 text-base outline-none placeholder:text-[#A88B6F] focus:border-squirrel ${
+          error ? 'border-expense' : 'border-line'
+        }`}
+        {...rest}
+      />
+      {error && (
+        <p id={id + '-err'} className="mt-1 text-sm text-expense">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export function PasswordField(props: Omit<Parameters<typeof Field>[0], 'type'> & { after?: ReactNode }) {
+  const [show, setShow] = useState(false)
+  const id = useId()
+  const { label, error, right, after, ...rest } = props
+  return (
+    <div>
+      <div className="mb-2 flex items-end justify-between">
+        <label htmlFor={id} className="font-head text-[15px] font-medium">
+          {label}
+        </label>
+        {right}
+      </div>
+      <div className="relative">
+        <input
+          id={id}
+          type={show ? 'text' : 'password'}
+          aria-invalid={!!error}
+          className={`h-[52px] w-full rounded-2xl border bg-card pr-14 pl-4 text-base outline-none placeholder:text-[#A88B6F] focus:border-squirrel ${
+            error ? 'border-expense' : 'border-line'
+          }`}
+          {...rest}
+        />
+        <button
+          type="button"
+          aria-label={show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+          aria-pressed={show}
+          onClick={() => setShow((s) => !s)}
+          className="absolute top-1/2 right-1 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-muted"
+        >
+          {show ? <EyeOff size={22} /> : <Eye size={22} />}
+        </button>
+      </div>
+      {after}
+      {error && <p className="mt-1 text-sm text-expense">{error}</p>}
+    </div>
+  )
+}
+
+export function Segmented<T extends string>({
+  value,
+  onChange,
+  options,
+  label,
+  className = '',
+}: {
+  value: T
+  onChange: (v: T) => void
+  options: { value: T; label: ReactNode }[]
+  label: string
+  className?: string
+}) {
+  return (
+    <div role="tablist" aria-label={label} className={`flex rounded-[18px] bg-sand p-1 ${className}`}>
+      {options.map((o) => {
+        const active = o.value === value
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(o.value)}
+            className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[14px] px-2 font-head text-[16px] font-medium transition ${
+              active ? 'bg-choco text-white' : 'text-choco'
+            }`}
+          >
+            {o.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export function ProgressBar({ value, color = '#4A2511', track = '#F6E6CF', height = 8, label }: { value: number; color?: string; track?: string; height?: number; label?: string }) {
+  const pct = Math.max(0, Math.min(1, value)) * 100
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(pct)}
+      className="w-full overflow-hidden rounded-full"
+      style={{ background: track, height }}
+    >
+      <div className="h-full rounded-full transition-[width]" style={{ width: `${pct}%`, background: color }} />
+    </div>
+  )
+}
+
+/** Bottom sheet */
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean
+  onClose: () => void
+  title: string
+  children: ReactNode
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    ref.current?.focus()
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [open, onClose])
+  if (!open) return null
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center">
+      <button type="button" aria-label="ปิด" className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+        className="anim-sheet relative max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[28px] bg-cream px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] text-choco outline-none"
+      >
+        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" aria-hidden />
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-head text-xl font-semibold">{title}</h2>
+          <IconButton label="ปิด" onClick={onClose} className="h-11 w-11 bg-sand">
+            <X size={20} />
+          </IconButton>
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export function Mascot({ size = 48, className = '' }: { size?: number; className?: string }) {
+  return (
+    <img
+      src="/nubtung-mark.png"
+      alt=""
+      width={size}
+      height={size}
+      className={`shrink-0 rounded-full ${className}`}
+      style={{ width: size, height: size }}
+    />
+  )
+}
+
+export function EmptyState({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center px-6 py-8 text-center">
+      <Mascot size={96} />
+      <p className="mt-3 font-head text-lg font-semibold">{title}</p>
+      {text && <p className="mt-1 text-[15px] text-muted">{text}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  )
+}
+
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-[22px] bg-card ${className}`}>{children}</div>
+}
+
+/** select ที่หน้าตาเข้าธีม */
+export function SelectField({
+  label,
+  value,
+  onChange,
+  children,
+}: {
+  label: string
+  value: string | number
+  onChange: (v: string) => void
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block font-head text-[15px] font-medium">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-[52px] w-full rounded-2xl border border-line bg-card px-4 text-base outline-none focus:border-squirrel"
+      >
+        {children}
+      </select>
+    </div>
+  )
+}
