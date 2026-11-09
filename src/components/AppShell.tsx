@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { Outlet } from 'react-router'
 import BottomNav from './BottomNav'
 
@@ -22,7 +22,9 @@ export default function AppShell() {
   return (
     <Frame>
       <main className="flex-1 pb-[calc(96px+env(safe-area-inset-bottom))]">
-        <Outlet />
+        <Suspense fallback={<div className="flex justify-center pt-24" role="status"><img src="/nubtung-mark.png" alt="กำลังโหลด" className="h-16 w-16 animate-pulse rounded-full" /></div>}>
+          <Outlet />
+        </Suspense>
       </main>
       <BottomNav />
     </Frame>

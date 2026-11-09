@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router'
 import AppShell, { Frame } from './components/AppShell'
 import { AuthProvider, useAuth } from './auth/AuthContext'
@@ -7,14 +7,14 @@ import { Mascot } from './components/ui'
 import Welcome from './pages/Welcome'
 import Login from './pages/Login'
 import Register from './pages/Register'
-import Home from './pages/Home'
-import Add from './pages/Add'
-import Summary from './pages/Summary'
-import Budget from './pages/Budget'
-import Wallets from './pages/Wallets'
-import Installments from './pages/Installments'
-import Scan from './pages/Scan'
-import ScanMulti from './pages/ScanMulti'
+const Home = lazy(() => import('./pages/Home'))
+const Add = lazy(() => import('./pages/Add'))
+const Summary = lazy(() => import('./pages/Summary'))
+const Budget = lazy(() => import('./pages/Budget'))
+const Wallets = lazy(() => import('./pages/Wallets'))
+const Installments = lazy(() => import('./pages/Installments'))
+const Scan = lazy(() => import('./pages/Scan'))
+const ScanMulti = lazy(() => import('./pages/ScanMulti'))
 
 function Loading() {
   return (
@@ -49,6 +49,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
+          <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/welcome" element={<GuestOnly><Welcome /></GuestOnly>} />
             <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="/scan/multi" element={<RequireAuth><Frame><ScanMulti /></Frame></RequireAuth>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

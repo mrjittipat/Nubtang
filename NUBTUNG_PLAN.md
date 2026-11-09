@@ -284,18 +284,18 @@
 
 ## ขั้นที่ 9 — PWA และขัดเกลาหน้าจอมือถือ
 
-- [ ] ทำเป็น PWA ด้วย vite-plugin-pwa
+- [x] ทำเป็น PWA ด้วย vite-plugin-pwa
   - ชื่อ "Nubtung นับตังค์" ชื่อสั้น "Nubtung"
   - theme_color #E8862E, background_color #FFFBF2, display standalone
   - cache ไฟล์แอป ฟอนต์ และ tessdata ให้ใช้ออฟไลน์ได้
-- [ ] สร้างไอคอน 192, 512, maskable และ apple-touch-icon จาก `public/nubtung-mark.png`
-- [ ] empty state ทุกหน้าใช้รูปกระรอก + ข้อความชวนเริ่ม
-- [ ] toast, loading และข้อความ error เป็นภาษาไทยทั้งหมด
-- [ ] Accessibility
+- [x] สร้างไอคอน 192, 512, maskable และ apple-touch-icon จาก `public/nubtung-mark.png`
+- [x] empty state ทุกหน้าใช้รูปกระรอก + ข้อความชวนเริ่ม
+- [x] toast, loading และข้อความ error เป็นภาษาไทยทั้งหมด
+- [x] Accessibility
   - ปุ่มไอคอนมี aria-label และ label ผูกกับ input
   - contrast ≥ 4.5:1
   - โฟกัสด้วยคีย์บอร์ดเห็นชัด
-- [ ] เขียนสคริปต์ Playwright `npm run screens`
+- [x] เขียนสคริปต์ Playwright `npm run screens`
   - ถ่าย screenshot ทุกหน้าที่กว้าง 360, 390, 430 และ 1280px เก็บใน `screenshots/`
   - เปิดดูเองแล้วแก้จุดที่ล้น ซ้อน หรือเลื่อนแนวนอนได้
 

@@ -96,7 +96,7 @@ export function Field({
         id={id}
         aria-invalid={!!error}
         aria-describedby={error ? id + '-err' : undefined}
-        className={`h-[52px] w-full rounded-2xl border bg-card px-4 text-base outline-none placeholder:text-[#A88B6F] focus:border-squirrel ${
+        className={`h-[52px] w-full rounded-2xl border bg-card px-4 text-base outline-none placeholder:text-[#86694F] focus:border-squirrel ${
           error ? 'border-expense' : 'border-line'
         }`}
         {...rest}
@@ -127,7 +127,7 @@ export function PasswordField(props: Omit<Parameters<typeof Field>[0], 'type'> &
           id={id}
           type={show ? 'text' : 'password'}
           aria-invalid={!!error}
-          className={`h-[52px] w-full rounded-2xl border bg-card pr-14 pl-4 text-base outline-none placeholder:text-[#A88B6F] focus:border-squirrel ${
+          className={`h-[52px] w-full rounded-2xl border bg-card pr-14 pl-4 text-base outline-none placeholder:text-[#86694F] focus:border-squirrel ${
             error ? 'border-expense' : 'border-line'
           }`}
           {...rest}

@@ -167,7 +167,7 @@ export default function Add() {
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="บันทึกช่วยจำ (ไม่บังคับ)"
-          className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#8f7560]"
+          className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#86694F]"
         />
         <Link to="/scan" className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-squirrel-soft px-3 font-head text-[15px] font-medium">
           <ScanLine size={18} aria-hidden /> สแกนสลิป

@@ -243,7 +243,7 @@ export default function Home() {
           placeholder={listening ? 'กำลังฟัง… พูดได้เลย' : 'พิมพ์ เช่น “ข้าวมันไก่ 50”'}
           enterKeyHint="done"
           autoComplete="off"
-          className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#8f7560]"
+          className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#86694F]"
         />
         {Speech && (
           <IconButton label={listening ? 'หยุดฟัง' : 'พูดเพื่อจด'} onClick={toggleMic} className={listening ? 'bg-squirrel' : 'bg-squirrel-soft'}>
