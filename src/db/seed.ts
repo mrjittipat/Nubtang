@@ -39,10 +39,10 @@ export async function seedDemoData(userId: number, now = Date.now()) {
     const txCount = await db.transactions.where('userId').equals(userId).count()
     if (txCount === 0) await db.wallets.bulkDelete(oldWallets.map((w) => w.id!))
 
-    const cash = await db.wallets.add({ userId, name: 'เงินสด', type: 'cash', openingBalance: baht(1500), color: '#2F7A4A' })
-    const bank = await db.wallets.add({ userId, name: 'บัญชีธนาคาร', type: 'bank', openingBalance: baht(9000), color: '#1F5AA6' })
-    const ewallet = await db.wallets.add({ userId, name: 'e-Wallet', type: 'ewallet', openingBalance: baht(400), color: '#6B46A8' })
-    const credit = await db.wallets.add({
+    const cash = (await db.wallets.add({ userId, name: 'เงินสด', type: 'cash', openingBalance: baht(1500), color: '#2F7A4A' })) as number
+    const bank = (await db.wallets.add({ userId, name: 'บัญชีธนาคาร', type: 'bank', openingBalance: baht(9000), color: '#1F5AA6' })) as number
+    const ewallet = (await db.wallets.add({ userId, name: 'e-Wallet', type: 'ewallet', openingBalance: baht(400), color: '#6B46A8' })) as number
+    const credit = (await db.wallets.add({
       userId,
       name: 'บัตรเครดิต',
       type: 'credit',
@@ -51,7 +51,7 @@ export async function seedDemoData(userId: number, now = Date.now()) {
       creditLimit: baht(30000),
       statementDay: 25,
       dueDay: 10,
-    })
+    })) as number
 
     const r = rng(20261109)
     const today = startOfDay(now)
