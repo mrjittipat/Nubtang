@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-cream: #fffbf2;
+  --color-card: #ffffff;
+  --color-line: #f0dec6;
+  --color-sand: #f6e6cf;
+  --color-choco: #4a2511;
+  --color-choco-2: #5c3622;
+  --color-muted: #7a5c46;
+  --color-brand: #7a3e12;
+  --color-squirrel: #e8862e;
+  --color-squirrel-soft: #fde6cf;
+  --color-rust: #b5531a;
+  --color-coin: #f5c518;
+  --color-coin-soft: #fdf0c4;
+  --color-income: #2f7a4a;
+  --color-income-soft: #e1f0e5;
+  --color-expense: #c0392b;
+  --color-expense-soft: #f8dfdb;
+  --color-night: #2a1608;
+
+  --font-head: 'Kanit', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Thai', system-ui, sans-serif;
+
+  --radius-card: 22px;
+  --radius-btn: 16px;
+  --radius-field: 16px;
+}
+
+html,
+body {
+  background: var(--color-sand);
+  color: var(--color-choco);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-rust);
+  outline-offset: 2px;
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.anim-toast {
+  animation: toast-in 0.2s ease-out;
+}
+.anim-sheet {
+  animation: sheet-in 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-toast,
+  .anim-sheet {
+    animation: none;
+  }
+}

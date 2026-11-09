@@ -97,15 +97,15 @@
 
 ## ขั้นที่ 1 — ตั้งโปรเจกต์และธีม
 
-- [ ] scaffold ด้วย Vite (react-ts) ใช้ npm และเวอร์ชันล่าสุดที่เสถียร
-- [ ] ติดตั้ง Tailwind, React Router, Dexie, lucide-react, Vitest
-- [ ] ตั้งค่า Tailwind theme ให้มีสีและฟอนต์ตาม CLAUDE.md (เช่น `bg-cream`, `text-choco`, `bg-squirrel`, `text-income`, `text-expense`)
-- [ ] โหลดฟอนต์ Kanit และ IBM Plex Sans Thai ใน `index.html`
-- [ ] ตั้ง `<html lang="th">` และ meta viewport ตาม CLAUDE.md
-- [ ] คัดลอก `brand/nubtung-logo.png` ไป `public/`
-- [ ] สร้างไอคอนกระรอกวงกลม `public/nubtung-mark.png` ด้วย sharp โดยตัดเฉพาะส่วนวงกลมกระรอก ไม่เอาตัวหนังสือ
-- [ ] สร้างหน้าว่างครบทุก route
-- [ ] สร้าง `AppShell` จัด layout ตามกติกา responsive พร้อม `BottomNav` 5 ช่อง ปุ่ม + ตรงกลางเป็นสีส้ม ยกขึ้น มีขอบสีครีม
+- [x] scaffold ด้วย Vite (react-ts) ใช้ npm และเวอร์ชันล่าสุดที่เสถียร
+- [x] ติดตั้ง Tailwind, React Router, Dexie, lucide-react, Vitest
+- [x] ตั้งค่า Tailwind theme ให้มีสีและฟอนต์ตาม CLAUDE.md (เช่น `bg-cream`, `text-choco`, `bg-squirrel`, `text-income`, `text-expense`)
+- [x] โหลดฟอนต์ Kanit และ IBM Plex Sans Thai ใน `index.html`
+- [x] ตั้ง `<html lang="th">` และ meta viewport ตาม CLAUDE.md
+- [x] คัดลอก `brand/nubtung-logo.png` ไป `public/`
+- [x] สร้างไอคอนกระรอกวงกลม `public/nubtung-mark.png` ด้วย sharp โดยตัดเฉพาะส่วนวงกลมกระรอก ไม่เอาตัวหนังสือ
+- [x] สร้างหน้าว่างครบทุก route
+- [x] สร้าง `AppShell` จัด layout ตามกติกา responsive พร้อม `BottomNav` 5 ช่อง ปุ่ม + ตรงกลางเป็นสีส้ม ยกขึ้น มีขอบสีครีม
 
 **เช็ก:** `npm run dev` แล้วเปิดที่กว้าง 390px ต้องเห็นพื้นครีมและแถบเมนูล่าง
 
