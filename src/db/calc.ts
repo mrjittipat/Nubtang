@@ -76,7 +76,8 @@ export function dailyBudget(params: {
   const { monthBudget, spentBeforeToday, spentToday, month, today } = params
   const daysLeft = daysInMonth(month) - new Date(today).getDate() + 1
   const remain = Math.max(0, monthBudget - spentBeforeToday)
-  const perDay = daysLeft > 0 ? Math.floor(remain / daysLeft) : 0
+  // ปัดลงเป็นบาทเต็ม
+  const perDay = daysLeft > 0 ? Math.floor(remain / daysLeft / 100) * 100 : 0
   return { perDay, leftToday: perDay - spentToday, daysLeft }
 }
 

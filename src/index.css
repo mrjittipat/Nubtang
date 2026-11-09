@@ -28,36 +28,30 @@
   --radius-field: 16px;
 }
 
-html,
-body {
-  background: var(--color-sand);
-  color: var(--color-choco);
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-  -webkit-tap-highlight-color: transparent;
-}
+@layer base {
+  html,
+  body {
+    background: var(--color-sand);
+    color: var(--color-choco);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-body {
-  margin: 0;
-}
+  body {
+    margin: 0;
+  }
 
-input,
-textarea,
-select,
-button {
-  font: inherit;
-  color: inherit;
-}
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 
-input,
-textarea,
-select {
-  font-size: 16px;
-}
-
-:focus-visible {
-  outline: 3px solid var(--color-rust);
-  outline-offset: 2px;
+  :focus-visible {
+    outline: 3px solid var(--color-rust);
+    outline-offset: 2px;
+  }
 }
 
 @utility pb-safe {

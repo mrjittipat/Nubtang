@@ -26,3 +26,19 @@ export const WALLET_STYLE: Record<string, { label: string; icon: string; bg: str
   ewallet: { label: 'e-Wallet', icon: 'Smartphone', bg: '#ECE3F5', fg: '#6B46A8' },
   credit: { label: 'บัตรเครดิต', icon: 'CreditCard', bg: '#FDE6CF', fg: '#B5531A' },
 }
+
+const SOFT: Record<string, string> = {
+  '#4A2511': '#FCE3CF',
+  '#2F7A4A': '#E1F0E5',
+  '#F5C518': '#FDF0C4',
+  '#E8862E': '#FDE6CF',
+  '#B5531A': '#F8DCCB',
+  '#C0392B': '#F8DFDB',
+  '#7A5C46': '#EFE4DA',
+  '#A88B6F': '#F1E8DE',
+}
+
+/** สีพื้นอ่อนของหมวด */
+export function softColor(color: string): string {
+  return SOFT[color.toUpperCase()] ?? color + '2E'
+}

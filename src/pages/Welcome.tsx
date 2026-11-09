@@ -6,7 +6,9 @@ export default function Welcome() {
       <div className="flex flex-1 flex-col items-center justify-center">
         <img src="/nubtung-logo.png" alt="Nubtung นับตังค์" width={300} height={300} className="w-[min(78vw,320px)]" />
         <p className="mt-8 max-w-[300px] text-center text-[18px] leading-relaxed text-muted">
-          จดรายรับรายจ่ายง่าย ๆ แค่ 3 วินาที ให้น้องกระรอกช่วยนับทุกบาท
+          จดรายรับรายจ่ายง่าย ๆ แค่ 3 วินาที
+          <br />
+          ให้น้องกระรอกช่วยนับทุกบาท
         </p>
         <div className="mt-6 flex gap-2" aria-hidden>
           <span className="h-2 w-10 rounded-full bg-squirrel" />
