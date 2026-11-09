@@ -1,0 +1,19 @@
+import { defineConfig } from '@playwright/test'
+
+export default defineConfig({
+  testDir: './e2e',
+  timeout: 180_000,
+  workers: 1,
+  reporter: 'list',
+  use: {
+    baseURL: 'http://localhost:4173',
+    locale: 'th-TH',
+    timezoneId: 'Asia/Bangkok',
+  },
+  webServer: {
+    command: 'npm run build && npx vite preview --port 4173 --strictPort',
+    url: 'http://localhost:4173',
+    reuseExistingServer: true,
+    timeout: 180_000,
+  },
+})

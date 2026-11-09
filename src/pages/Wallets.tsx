@@ -1,3 +1,384 @@
+import { useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ArrowLeftRight, ChevronRight, Download, LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
+import { db } from '../db/db'
+import { useAuth, useUserId } from '../auth/AuthContext'
+import { useCategoryMap, useTransactions, useWalletMap, useWallets } from '../db/hooks'
+import { netWorth, walletBalances } from '../db/calc'
+import { WALLET_STYLE } from '../db/defaults'
+import { useTxActions } from '../db/useTxActions'
+import { clearUserData } from '../db/repo'
+import { ensureUserDefaults } from '../db/seed'
+import { fmt, parseBaht, satangToBahtString } from '../lib/money'
+import { dayKey } from '../lib/date'
+import { toCsv, downloadText } from '../lib/csv'
+import { Icon } from '../components/Icon'
+import { MoneyInput } from '../components/MoneyInput'
+import { BackButton, Button, Card, EmptyState, Field, IconButton, Mascot, ProgressBar, SelectField, Sheet, TopBar } from '../components/ui'
+import { TxRow } from '../components/TxRow'
+import { useToast } from '../components/Toast'
+import type { Wallet, WalletType } from '../db/types'
+
+const TYPES: WalletType[] = ['cash', 'bank', 'ewallet', 'credit']
+
 export default function Wallets() {
-  return <div className="p-5 font-head text-2xl">Wallets</div>
+  const uid = useUserId()
+  const { user, logout } = useAuth()
+  const nav = useNavigate()
+  const toast = useToast()
+  const wallets = useWallets()
+  const walletMap = useWalletMap()
+  const catMap = useCategoryMap()
+  const txs = useTransactions()
+  const { edit, remove } = useTxActions()
+  const installments = useLiveQuery(() => db.installments.where('userId').equals(uid).toArray(), [uid]) ?? []
+
+  const balances = useMemo(() => walletBalances(wallets, txs), [wallets, txs])
+  const net = useMemo(() => netWorth(wallets, txs), [wallets, txs])
+  const [selected, setSelected] = useState<number | null>(null)
+  const sel = wallets.find((w) => w.id === selected) ?? wallets.find((w) => w.type === 'bank') ?? wallets[0]
+  const selTxs = useMemo(() => (sel ? txs.filter((t) => t.walletId === sel.id || t.toWalletId === sel.id).slice(0, 30) : []), [txs, sel])
+
+  // ---- โอน ----
+  const [transferOpen, setTransferOpen] = useState(false)
+  const [from, setFrom] = useState<number | undefined>()
+  const [to, setTo] = useState<number | undefined>()
+  const [amt, setAmt] = useState('')
+  const [tNote, setTNote] = useState('')
+  function openTransfer() {
+    if (wallets.length < 2) {
+      toast.show('ต้องมีกระเป๋าอย่างน้อย 2 ใบก่อนนะ', { tone: 'error' })
+      return
+    }
+    const f = wallets.find((w) => w.type === 'bank') ?? wallets[0]
+    setFrom(f.id)
+    setTo(wallets.find((w) => w.id !== f.id && w.type === 'cash')?.id ?? wallets.find((w) => w.id !== f.id)?.id)
+    setAmt('')
+    setTNote('')
+    setTransferOpen(true)
+  }
+  async function doTransfer() {
+    const amount = parseBaht(amt) ?? 0
+    if (from == null || to == null || from === to) {
+      toast.show('เลือกกระเป๋าต้นทางและปลายทางให้ต่างกันนะ', { tone: 'error' })
+      return
+    }
+    if (amount <= 0) {
+      toast.show('ใส่จำนวนเงินก่อนนะ', { tone: 'error' })
+      return
+    }
+    await db.transactions.add({
+      userId: uid,
+      kind: 'transfer',
+      amount,
+      walletId: from,
+      toWalletId: to,
+      note: tNote.trim() || `โอนไป${walletMap.get(to)?.name ?? ''}`,
+      date: Date.now(),
+      source: 'manual',
+    })
+    setTransferOpen(false)
+    toast.show(`โอน ${fmt(amount)} แล้ว ไม่นับเป็นรายรับหรือรายจ่าย`)
+  }
+
+  // ---- เพิ่ม/แก้กระเป๋า ----
+  const [wEdit, setWEdit] = useState<Partial<Wallet> | null>(null)
+  const [wOpening, setWOpening] = useState('')
+  const [wLimit, setWLimit] = useState('')
+  const [confirmDel, setConfirmDel] = useState(false)
+  function openWallet(w?: Wallet) {
+    setWEdit(w ?? { name: '', type: 'cash', statementDay: 25, dueDay: 10 })
+    setWOpening(w ? satangToBahtString(Math.abs(w.openingBalance), 'auto').replace(/,/g, '') : '')
+    setWLimit(w?.creditLimit ? satangToBahtString(w.creditLimit, 'auto').replace(/,/g, '') : '')
+    setConfirmDel(false)
+  }
+  async function saveWallet() {
+    if (!wEdit) return
+    const type = (wEdit.type ?? 'cash') as WalletType
+    const name = wEdit.name?.trim() || WALLET_STYLE[type].label
+    const opening = parseBaht(wOpening || '0') ?? 0
+    const data: Wallet = {
+      userId: uid,
+      name,
+      type,
+      // บัตรเครดิต: ยอดเริ่มต้นคือหนี้ จึงเก็บเป็นค่าติดลบ
+      openingBalance: type === 'credit' ? -Math.abs(opening) : opening,
+      color: WALLET_STYLE[type].fg,
+      ...(type === 'credit'
+        ? { creditLimit: parseBaht(wLimit || '0') ?? 0, statementDay: Number(wEdit.statementDay) || 25, dueDay: Number(wEdit.dueDay) || 10 }
+        : {}),
+    }
+    if (wEdit.id) await db.wallets.put({ ...data, id: wEdit.id })
+    else setSelected((await db.wallets.add(data)) as number)
+    setWEdit(null)
+    toast.show(wEdit.id ? 'แก้ไขกระเป๋าแล้ว' : 'เพิ่มกระเป๋าแล้ว')
+  }
+  async function deleteWallet() {
+    if (!wEdit?.id) return
+    const id = wEdit.id
+    await db.transaction('rw', db.wallets, db.transactions, db.installments, async () => {
+      await db.transactions.where('walletId').equals(id).delete()
+      await db.transactions.filter((t) => t.toWalletId === id).delete()
+      await db.installments.filter((i) => i.walletId === id).delete()
+      await db.wallets.delete(id)
+    })
+    setWEdit(null)
+    setSelected(null)
+    toast.show('ลบกระเป๋าแล้ว')
+  }
+  const wTxCount = wEdit?.id ? txs.filter((t) => t.walletId === wEdit.id || t.toWalletId === wEdit.id).length : 0
+
+  // ---- ตั้งค่า ----
+  const [clearOpen, setClearOpen] = useState(false)
+  function exportCsv() {
+    if (!txs.length) {
+      toast.show('ยังไม่มีรายการให้ส่งออก')
+      return
+    }
+    downloadText(`nubtung-${dayKey(Date.now())}.csv`, toCsv(txs, catMap, walletMap))
+    toast.show(`ส่งออก ${txs.length} รายการแล้ว`)
+  }
+  async function clearAll() {
+    await clearUserData(uid)
+    await ensureUserDefaults(uid)
+    setClearOpen(false)
+    setSelected(null)
+    toast.show('ล้างข้อมูลเรียบร้อย เริ่มนับใหม่ได้เลย')
+  }
+
+  return (
+    <div>
+      <TopBar
+        title="กระเป๋าเงิน"
+        left={<BackButton to="/" label="กลับหน้าหลัก" />}
+        right={
+          <IconButton label="เพิ่มกระเป๋า" onClick={() => openWallet()}>
+            <Plus size={22} aria-hidden />
+          </IconButton>
+        }
+      />
+      <div className="px-4">
+        <section className="flex items-center gap-3 rounded-[26px] bg-choco p-5 text-white">
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] text-white/80">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
+            <p className="mt-1 font-head text-[34px] leading-tight font-bold tabular">{fmt(net)}</p>
+          </div>
+          <button
+            type="button"
+            onClick={openTransfer}
+            className="flex min-h-[56px] shrink-0 items-center gap-2 rounded-[18px] bg-coin px-4 text-left font-head text-[15px] leading-tight font-semibold text-choco"
+          >
+            <ArrowLeftRight size={20} aria-hidden />
+            โอนระหว่าง
+            <br />
+            กระเป๋า
+          </button>
+        </section>
+
+        {wallets.length === 0 ? (
+          <Card className="mt-4">
+            <EmptyState title="ยังไม่มีกระเป๋าเงิน" text="เพิ่มกระเป๋าใบแรก เช่น เงินสดหรือบัญชีธนาคาร" action={<Button onClick={() => openWallet()}>เพิ่มกระเป๋า</Button>} />
+          </Card>
+        ) : (
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            {wallets.map((w) => {
+              const st = WALLET_STYLE[w.type]
+              const bal = balances.get(w.id!) ?? 0
+              const active = w.id === sel?.id
+              const instCount = installments.filter((i) => i.walletId === w.id).length
+              return (
+                <div key={w.id} className={`relative rounded-[22px] border-2 bg-card ${active ? 'border-choco' : 'border-transparent'}`}>
+                  <button
+                    type="button"
+                    onClick={() => setSelected(w.id!)}
+                    aria-pressed={active}
+                    className="block w-full p-4 pb-3 text-left"
+                    aria-label={`${w.name} ยอด ${fmt(bal)}`}
+                  >
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: st.bg, color: st.fg }}>
+                      <Icon name={st.icon} size={22} />
+                    </span>
+                    <span className="mt-3 block truncate text-[16px]">{w.name}</span>
+                    <span className={`mt-0.5 block font-head text-[22px] font-bold tabular ${bal < 0 ? 'text-expense' : ''}`}>{fmt(bal)}</span>
+                    {w.type === 'credit' && !!w.creditLimit && (
+                      <span className="mt-2 block">
+                        <ProgressBar value={(w.creditLimit + Math.min(0, bal)) / w.creditLimit} color="#2F7A4A" height={6} label="วงเงินคงเหลือ" />
+                        <span className="mt-1 block text-[12px] text-muted">
+                          เหลือวงเงิน {fmt(w.creditLimit + Math.min(0, bal))}
+                          {w.dueDay ? ` · ครบชำระวันที่ ${w.dueDay}` : ''}
+                        </span>
+                      </span>
+                    )}
+                  </button>
+                  {w.type === 'credit' && instCount > 0 && (
+                    <Link to="/installments" className="flex min-h-[40px] items-center gap-0.5 px-4 pb-3 text-[13px] font-medium text-rust">
+                      มีรายการผ่อน {instCount} รายการ <ChevronRight size={14} aria-hidden />
+                    </Link>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {sel && (
+          <>
+            <div className="mt-6 mb-2 flex items-center justify-between gap-2">
+              <h2 className="truncate font-head text-[19px] font-semibold">รายการล่าสุด · {sel.name}</h2>
+              <button type="button" onClick={() => openWallet(sel)} className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-[15px] text-muted">
+                <Pencil size={16} aria-hidden /> แก้ไขกระเป๋า
+              </button>
+            </div>
+            <p className="-mt-1 mb-2 text-sm text-muted">แตะกระเป๋าด้านบนเพื่อสลับ</p>
+            <Card className="px-4 py-1">
+              {selTxs.length === 0 && <p className="py-5 text-center text-muted">ยังไม่มีรายการในกระเป๋านี้</p>}
+              {selTxs.map((t) => (
+                <div key={t.id} className="border-b border-line last:border-0">
+                  <TxRow
+                    tx={t}
+                    cat={t.categoryId != null ? catMap.get(t.categoryId) : undefined}
+                    wallets={walletMap}
+                    showDate
+                    compact
+                    surface="bg-card"
+                    onTap={() => edit(t)}
+                    onDelete={() => remove(t)}
+                  />
+                </div>
+              ))}
+            </Card>
+          </>
+        )}
+
+        <h2 className="mt-8 mb-2 font-head text-[19px] font-semibold">ตั้งค่า</h2>
+        <Card className="mb-6 overflow-hidden">
+          <div className="flex items-center gap-3 border-b border-line p-4">
+            <Mascot size={48} />
+            <div className="min-w-0">
+              <p className="truncate font-head text-[17px] font-semibold">{user?.nickname}</p>
+              <p className="truncate text-sm text-muted">{user?.email}</p>
+            </div>
+          </div>
+          <button type="button" onClick={exportCsv} className="flex min-h-[56px] w-full items-center gap-3 border-b border-line px-4 text-left">
+            <Download size={20} aria-hidden className="text-income" /> <span className="flex-1">ส่งออกเป็นไฟล์ CSV</span>
+          </button>
+          <button type="button" onClick={() => setClearOpen(true)} className="flex min-h-[56px] w-full items-center gap-3 border-b border-line px-4 text-left">
+            <Trash2 size={20} aria-hidden className="text-expense" /> <span className="flex-1">ล้างข้อมูลทั้งหมด</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              logout()
+              nav('/welcome', { replace: true })
+            }}
+            className="flex min-h-[56px] w-full items-center gap-3 px-4 text-left"
+          >
+            <LogOut size={20} aria-hidden className="text-muted" /> <span className="flex-1">ออกจากระบบ</span>
+          </button>
+        </Card>
+      </div>
+
+      {/* ชีตโอน */}
+      <Sheet open={transferOpen} onClose={() => setTransferOpen(false)} title="โอนระหว่างกระเป๋า">
+        <div className="flex flex-col gap-4">
+          <SelectField label="จาก" value={from ?? ''} onChange={(v) => setFrom(Number(v))}>
+            {wallets.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name} ({fmt(balances.get(w.id!) ?? 0)})
+              </option>
+            ))}
+          </SelectField>
+          <SelectField label="ไปที่" value={to ?? ''} onChange={(v) => setTo(Number(v))}>
+            {wallets.map((w) => (
+              <option key={w.id} value={w.id} disabled={w.id === from}>
+                {w.name}
+              </option>
+            ))}
+          </SelectField>
+          <MoneyInput label="จำนวน" value={amt} onChange={setAmt} />
+          <Field label="บันทึกช่วยจำ (ไม่บังคับ)" placeholder="เช่น ถอนเป็นเงินสด" value={tNote} onChange={(e) => setTNote(e.target.value)} />
+          <p className="flex items-center gap-2 rounded-2xl bg-sand px-4 py-3 text-[15px] text-muted">
+            <ArrowLeftRight size={18} aria-hidden /> ไม่นับเป็นรายรับหรือรายจ่าย
+          </p>
+          <Button variant="dark" onClick={doTransfer}>
+            โอนเงิน
+          </Button>
+        </div>
+      </Sheet>
+
+      {/* ชีตกระเป๋า */}
+      <Sheet open={wEdit != null} onClose={() => setWEdit(null)} title={wEdit?.id ? 'แก้ไขกระเป๋า' : 'เพิ่มกระเป๋า'}>
+        {wEdit && (
+          <div className="flex flex-col gap-4">
+            <div>
+              <p className="mb-2 font-head text-[15px] font-medium">ประเภท</p>
+              <div role="radiogroup" aria-label="ประเภทกระเป๋า" className="grid grid-cols-2 gap-2">
+                {TYPES.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    role="radio"
+                    aria-checked={wEdit.type === t}
+                    onClick={() => setWEdit({ ...wEdit, type: t })}
+                    className={`flex min-h-[52px] items-center gap-2 rounded-2xl border-2 bg-card px-3 ${wEdit.type === t ? 'border-choco' : 'border-transparent'}`}
+                  >
+                    <Icon name={WALLET_STYLE[t].icon} size={20} color={WALLET_STYLE[t].fg} />
+                    {WALLET_STYLE[t].label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <Field label="ชื่อกระเป๋า" placeholder={WALLET_STYLE[wEdit.type ?? 'cash'].label} value={wEdit.name ?? ''} onChange={(e) => setWEdit({ ...wEdit, name: e.target.value })} />
+            <MoneyInput label={wEdit.type === 'credit' ? 'ยอดค้างชำระตอนเริ่ม' : 'ยอดเงินตอนเริ่ม'} value={wOpening} onChange={setWOpening} />
+            {wEdit.type === 'credit' && (
+              <>
+                <MoneyInput label="วงเงินบัตร" value={wLimit} onChange={setWLimit} />
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="วันตัดรอบ" inputMode="numeric" value={String(wEdit.statementDay ?? '')} onChange={(e) => setWEdit({ ...wEdit, statementDay: Number(e.target.value.replace(/\D/g, '').slice(0, 2)) })} />
+                  <Field label="วันครบชำระ" inputMode="numeric" value={String(wEdit.dueDay ?? '')} onChange={(e) => setWEdit({ ...wEdit, dueDay: Number(e.target.value.replace(/\D/g, '').slice(0, 2)) })} />
+                </div>
+              </>
+            )}
+            <Button variant="dark" onClick={saveWallet}>
+              บันทึก
+            </Button>
+            {wEdit.id &&
+              (confirmDel ? (
+                <div className="rounded-2xl bg-expense-soft p-4">
+                  <p className="text-[15px] text-expense">ลบกระเป๋านี้พร้อมรายการทั้งหมด {wTxCount} รายการ? ย้อนกลับไม่ได้</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <Button variant="secondary" onClick={() => setConfirmDel(false)}>
+                      ยกเลิก
+                    </Button>
+                    <Button variant="danger" onClick={deleteWallet}>
+                      ลบเลย
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmDel(true)} className="min-h-[44px] text-expense">
+                  ลบกระเป๋านี้
+                </button>
+              ))}
+          </div>
+        )}
+      </Sheet>
+
+      {/* ชีตล้างข้อมูล */}
+      <Sheet open={clearOpen} onClose={() => setClearOpen(false)} title="ล้างข้อมูลทั้งหมด?">
+        <p className="text-[15px] text-muted">
+          รายการ กระเป๋า งบ กระปุก และรายการผ่อนทั้งหมดของบัญชีนี้จะถูกลบออกจากเครื่อง ย้อนกลับไม่ได้ (บัญชีผู้ใช้ยังอยู่) แนะนำให้ส่งออก CSV เก็บไว้ก่อน
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <Button variant="secondary" onClick={() => setClearOpen(false)}>
+            ยกเลิก
+          </Button>
+          <Button variant="danger" onClick={clearAll}>
+            ล้างข้อมูล
+          </Button>
+        </div>
+      </Sheet>
+    </div>
+  )
 }

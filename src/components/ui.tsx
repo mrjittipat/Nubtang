@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type Inp
 import { useNavigate } from 'react-router'
 import { ChevronLeft, Eye, EyeOff, X } from 'lucide-react'
 
-type BtnVariant = 'primary' | 'dark' | 'secondary' | 'outline' | 'coin'
+type BtnVariant = 'primary' | 'dark' | 'secondary' | 'outline' | 'coin' | 'danger'
 
 const BTN: Record<BtnVariant, string> = {
   primary: 'bg-squirrel text-choco shadow-[0_8px_20px_rgba(232,134,46,0.28)]',
@@ -10,6 +10,7 @@ const BTN: Record<BtnVariant, string> = {
   secondary: 'bg-sand text-choco',
   outline: 'border border-line bg-card text-choco',
   coin: 'bg-coin text-choco',
+  danger: 'bg-expense text-white',
 }
 
 export function Button({
