@@ -1,0 +1,8 @@
+services:
+  nubtung:
+    build: .
+    image: nubtung:latest
+    container_name: nubtung
+    ports:
+      - "8080:80"
+    restart: unless-stopped

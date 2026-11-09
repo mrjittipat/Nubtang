@@ -303,27 +303,27 @@
 
 ## ขั้นที่ 10 — Docker และรันให้เลย
 
-- [ ] `Dockerfile` แบบ multi-stage
+- [x] `Dockerfile` แบบ multi-stage
   - stage build: `node:lts-alpine` → `npm ci` → ดาวน์โหลด tessdata → `npm run build`
   - stage run: `nginx:alpine` เสิร์ฟ `dist`
-- [ ] `nginx.conf`
+- [x] `nginx.conf`
   - SPA fallback: `try_files $uri /index.html`
   - gzip
   - cache ยาวสำหรับ `/assets`
   - no-cache สำหรับ `index.html` และ service worker
   - MIME type ของ `.wasm` และ `.traineddata`
-- [ ] `docker-compose.yml`: service `nubtung`, ports `8080:80`, `restart: unless-stopped`
-- [ ] `.dockerignore`: node_modules, dist, .git, screenshots
-- [ ] `README.md` ภาษาไทย
+- [x] `docker-compose.yml`: service `nubtung`, ports `8080:80`, `restart: unless-stopped`
+- [x] `.dockerignore`: node_modules, dist, .git, screenshots
+- [x] `README.md` ภาษาไทย
   - วิธีรัน และวิธีหยุด
   - วิธีเปิดบนมือถือผ่าน Wi-Fi เดียวกัน
   - หมายเหตุ: service worker/ออฟไลน์ทำงานเฉพาะ localhost หรือ HTTPS
   - หัวข้อ "สิ่งที่ตัดสินใจเอง"
-- [ ] รัน `docker compose up -d --build` แล้วรอจน container ขึ้น
-- [ ] เช็กด้วย curl ว่า `http://localhost:8080/` และ `http://localhost:8080/login` ตอบ 200 ทั้งคู่
+- [x] รัน `docker compose up -d --build` แล้วรอจน container ขึ้น
+- [x] เช็กด้วย curl ว่า `http://localhost:8080/` และ `http://localhost:8080/login` ตอบ 200 ทั้งคู่
   - ถ้าไม่ผ่าน ให้อ่าน `docker compose logs` แล้วแก้จนผ่าน
-- [ ] หา IP ของเครื่องในวง LAN แล้ว git commit งานทั้งหมด
-- [ ] สรุปให้ผู้ใช้ตามหัวข้อด้านล่าง
+- [x] หา IP ของเครื่องในวง LAN แล้ว git commit งานทั้งหมด
+- [x] สรุปให้ผู้ใช้ตามหัวข้อด้านล่าง
 
 ### สิ่งที่ต้องรายงานเมื่อจบ
 
