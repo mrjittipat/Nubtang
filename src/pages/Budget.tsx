@@ -13,6 +13,7 @@ import { MoneyInput } from '../components/MoneyInput'
 import { Button, Card, EmptyState, Field, Mascot, ProgressBar, SelectField, Sheet } from '../components/ui'
 import { useToast } from '../components/Toast'
 import type { Bill, Budget as BudgetT, Goal } from '../db/types'
+import { Page } from '../components/AppShell'
 
 const DAY = 86400000
 
@@ -198,7 +199,7 @@ export default function Budget() {
   }
 
   return (
-    <div className="px-4 pt-[calc(16px+env(safe-area-inset-top))]">
+    <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-8">
       <header className="flex items-center justify-between gap-3">
         <h1 className="font-head text-[30px] font-bold">กระปุก &amp; งบ</h1>
         <Button variant="outline" className="min-h-[48px] border-0 px-4 text-[16px]" onClick={() => setGoalSheet(true)}>
@@ -220,7 +221,7 @@ export default function Budget() {
           />
         </Card>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
           {goals?.map((g, i) => (
             <GoalCard
               key={g.id}
@@ -235,6 +236,8 @@ export default function Budget() {
         </div>
       )}
 
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div>
       <div className="mt-6 mb-3 flex items-baseline justify-between">
         <h2 className="font-head text-[20px] font-semibold">ซองงบประมาณเดือนนี้</h2>
         <span className="text-[15px] text-muted">เหลืออีก {daysLeft} วัน</span>
@@ -270,7 +273,9 @@ export default function Budget() {
           <Plus size={18} aria-hidden /> เพิ่มซองงบ
         </button>
       </Card>
+      </div>
 
+      <div>
       <div className="mt-6 mb-3 flex items-baseline justify-between">
         <h2 className="font-head text-[20px] font-semibold">บิลที่ต้องจ่าย</h2>
         <button type="button" onClick={() => setBillSheet(true)} className="min-h-[44px] font-head font-medium text-rust">
@@ -302,6 +307,8 @@ export default function Budget() {
             </button>
           </div>
         ))}
+      </div>
+      </div>
       </div>
 
       {/* ชีตสร้างกระปุก */}
@@ -388,6 +395,6 @@ export default function Budget() {
           </Button>
         </div>
       </Sheet>
-    </div>
+    </Page>
   )
 }

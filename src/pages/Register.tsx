@@ -56,7 +56,7 @@ export default function Register() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col px-6 pt-[calc(12px+env(safe-area-inset-top))] pb-[calc(20px+env(safe-area-inset-bottom))]">
+    <div className="flex flex-1 flex-col px-6 md:px-10 md:py-8 pt-[calc(12px+env(safe-area-inset-top))] pb-[calc(20px+env(safe-area-inset-bottom))]">
       <div>
         <BackButton to="/welcome" />
       </div>

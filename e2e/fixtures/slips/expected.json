@@ -1,0 +1,122 @@
+{
+  "a-promptpay": {
+    "amount": "50.00",
+    "recipient": "ร้านข้าวมันไก่ป้าแดง"
+  },
+  "a-promptpay-tall": {
+    "amount": "50.00",
+    "recipient": "ร้านข้าวมันไก่ป้าแดง"
+  },
+  "a-promptpay-photo": {
+    "amount": "50.00",
+    "recipient": "ร้านข้าวมันไก่ป้าแดง"
+  },
+  "b-rent": {
+    "amount": "3500.00",
+    "recipient": "หอพักสุขใจ"
+  },
+  "b-rent-tall": {
+    "amount": "3500.00",
+    "recipient": "หอพักสุขใจ"
+  },
+  "b-rent-photo": {
+    "amount": "3500.00",
+    "recipient": "หอพักสุขใจ"
+  },
+  "c-shop": {
+    "amount": "1249.50",
+    "recipient": "บจก. ช้อปดี ออนไลน์"
+  },
+  "c-shop-tall": {
+    "amount": "1249.50",
+    "recipient": "บจก. ช้อปดี ออนไลน์"
+  },
+  "c-shop-photo": {
+    "amount": "1249.50",
+    "recipient": "บจก. ช้อปดี ออนไลน์"
+  },
+  "d-small": {
+    "amount": "89.00",
+    "recipient": "ร้านสะดวกซื้อ"
+  },
+  "d-small-tall": {
+    "amount": "89.00",
+    "recipient": "ร้านสะดวกซื้อ"
+  },
+  "d-small-photo": {
+    "amount": "89.00",
+    "recipient": "ร้านสะดวกซื้อ"
+  },
+  "e-big": {
+    "amount": "12000.00",
+    "recipient": "นาย สมชาย ใจดี"
+  },
+  "e-big-tall": {
+    "amount": "12000.00",
+    "recipient": "นาย สมชาย ใจดี"
+  },
+  "e-big-photo": {
+    "amount": "12000.00",
+    "recipient": "นาย สมชาย ใจดี"
+  },
+  "f-cents": {
+    "amount": "7.25",
+    "recipient": "ร้านน้ำปั่นหน้าตึก"
+  },
+  "f-cents-tall": {
+    "amount": "7.25",
+    "recipient": "ร้านน้ำปั่นหน้าตึก"
+  },
+  "f-cents-photo": {
+    "amount": "7.25",
+    "recipient": "ร้านน้ำปั่นหน้าตึก"
+  },
+  "g-english": {
+    "amount": "680.00",
+    "recipient": "WASHING MACHINE CO"
+  },
+  "g-english-tall": {
+    "amount": "680.00",
+    "recipient": "WASHING MACHINE CO"
+  },
+  "g-english-photo": {
+    "amount": "680.00",
+    "recipient": "WASHING MACHINE CO"
+  },
+  "h-amount-first": {
+    "amount": "245.75",
+    "recipient": "ร้านยาเภสัชกร"
+  },
+  "h-amount-first-tall": {
+    "amount": "245.75",
+    "recipient": "ร้านยาเภสัชกร"
+  },
+  "h-amount-first-photo": {
+    "amount": "245.75",
+    "recipient": "ร้านยาเภสัชกร"
+  },
+  "k-make-711": {
+    "amount": "555.25",
+    "recipient": "เซ็นทรัลวัตสัน-411-เอ็นเค พัง"
+  },
+  "k-make-711-photo": {
+    "amount": "555.25",
+    "recipient": "เซ็นทรัลวัตสัน-411-เอ็นเค พัง"
+  },
+  "k-make-coffee": {
+    "amount": "65.00",
+    "recipient": "ร้านกาแฟดอยช้าง สาขา 12"
+  },
+  "k-make-coffee-photo": {
+    "amount": "65.00",
+    "recipient": "ร้านกาแฟดอยช้าง สาขา 12"
+  },
+  "k-make-big": {
+    "amount": "2390.50",
+    "recipient": "บิ๊กซี ซูเปอร์เซ็นเตอร์ สาขารังสิต"
+  },
+  "k-make-big-photo": {
+    "amount": "2390.50",
+    "recipient": "บิ๊กซี ซูเปอร์เซ็นเตอร์ สาขารังสิต"
+  }
+}

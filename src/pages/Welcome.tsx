@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 
 export default function Welcome() {
   return (
-    <div className="flex min-h-dvh flex-col items-center px-6 pt-[calc(48px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
+    <div className="flex flex-1 flex-col items-center px-6 md:px-10 md:py-12 pt-[calc(48px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))]">
       <div className="flex flex-1 flex-col items-center justify-center">
         <img src="/nubtung-logo.png" alt="Nubtung นับตังค์" width={300} height={300} className="w-[min(78vw,320px)]" />
         <p className="mt-8 max-w-[300px] text-center text-[18px] leading-relaxed text-muted">

@@ -74,13 +74,14 @@ export function SlipEditor({
   onChange,
   cats,
   wallets,
-  confidence,
+  sure,
 }: {
   draft: SlipDraft
   onChange: (d: SlipDraft) => void
   cats: Category[]
   wallets: Wallet[]
-  confidence?: number
+  /** อ่านยอดตรงกันทั้งรอบข้อความเต็มและรอบตัวเลขล้วน */
+  sure?: boolean
 }) {
   const amountId = useId()
   const kindCats = cats.filter((c) => c.kind === draft.kind)
@@ -122,9 +123,13 @@ export function SlipEditor({
           </div>
           {satang <= 0 && <p className="text-sm text-expense">อ่านยอดเงินไม่ได้ กรอกเองได้เลย</p>}
         </div>
-        {confidence != null && (
-          <span className="shrink-0 rounded-full bg-income-soft px-3 py-1.5 font-head text-[14px] font-semibold text-income">
-            ความแม่นยำ {Math.round(confidence)}%
+        {sure != null && satang > 0 && (
+          <span
+            className={`shrink-0 rounded-full px-3 py-1.5 font-head text-[14px] font-semibold ${
+              sure ? 'bg-income-soft text-income' : 'bg-squirrel-soft text-rust'
+            }`}
+          >
+            {sure ? 'อ่านยอดตรงกัน 2 รอบ' : 'ตรวจยอดอีกครั้งนะ'}
           </span>
         )}
       </div>

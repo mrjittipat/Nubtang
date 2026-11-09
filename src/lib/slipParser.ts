@@ -50,12 +50,192 @@ export function normalizeOcr(text: string): string {
     .join('\n')
 }
 
-const NUM = /(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?/
+// ---------- ประเภทบรรทัด ----------
+const AMOUNT_LABEL = /จำนวนเงิน|จำนวน|ยอดเงินที่โอน|ยอดโอน|ยอดชำระ|ยอดเงิน(?!คงเหลือ)|amount|total/i
+const FEE_LABEL = /ค่าธรรมเนียม|ธรรมเนียม|fee/i
+const BAD_LABEL = /คงเหลือ|balance|เลขที่|รหัส|อ้างอิง|ref|transaction\s*id|เลขบัญชี|account|เบอร์|โทร|เวลา|วันที่/i
+/** บรรทัดเลขบัญชี/พร้อมเพย์ที่ปิดบางหลัก เช่น xxx-x-x1234-x */
+const MASKED = /(?:[xX*%•]{2,}[-\s]?[xX*%•\d-]*\d{2,})|(?:\d{3}-\d-[xX*]{2,})|(?:พร้อมเพย์|promptpay)\s*[\dxX*%()\-\s๐-๙]{6,}/
+/** บรรทัดเลขบัญชีที่ปิดบางหลัก รวมแบบที่ OCR อ่านเพี้ยน เช่น 20(-%-%1234-% */
+export function isMasked(l: string): boolean {
+  if (MASKED.test(l)) return true
+  const t = l.replace(/\s/g, '')
+  if (t.length < 8 || t.length > 24) return false
+  const allowed = t.replace(/[^\dxX*%•()¢\-]/g, '').length
+  const digits = t.replace(/\D/g, '').length
+  const marks = t.replace(/[^xX*%•\-]/g, '').length
+  return allowed / t.length >= 0.85 && digits >= 3 && (marks >= 3 || (t.includes('-') && digits >= 4))
+}
 
-function amountFrom(s: string): number | null {
-  const m = s.match(new RegExp(NUM.source + '\\s*(?:บาท|thb|฿)?', 'i'))
-  if (!m) return null
-  return parseBaht(m[1] + (m[2] ? '.' + m[2] : ''))
+/** ยอดเงินที่น่าจะเป็นไปได้: 1,234.56 / 1234.56 / 1234 */
+const MONEY = /(?<![\d.,:/-])(\d{1,3}(?:,\d{3})+|\d{1,7})(?:[.,](\d{2}))?(?![\d:/])/g
+/** คำว่า บาท ที่ OCR ชอบอ่านเพี้ยน */
+const BAHT_AFTER = /^\s*(?:[นuบ]?\s*บ\s*า\s*[ทหn]|บ\.|thb|฿)/i
+
+type LineKind = 'amount' | 'fee' | 'bad' | 'none'
+function lineLabel(l: string): LineKind {
+  if (FEE_LABEL.test(l)) return 'fee'
+  if (BAD_LABEL.test(l)) return 'bad'
+  if (AMOUNT_LABEL.test(l)) return 'amount'
+  return 'none'
+}
+
+/** บรรทัดขยะจาก OCR (เช่นลาย QR): ไม่มีตัวเลขเงินและตัวอักษรสั้นกระจัดกระจาย */
+function isNoise(l: string): boolean {
+  if (/\d/.test(l)) return false
+  const words = l.split(/\s+/).filter(Boolean)
+  return words.length === 0 || words.every((w) => w.length <= 4)
+}
+
+interface Candidate {
+  value: number
+  score: number
+  line: number
+}
+
+/** เลือกยอดเงินด้วยการให้คะแนนตัวเลขทุกตัวในสลิป */
+export function pickAmount(lines: string[]): number | null {
+  return pickAmountDetailed(lines).value
+}
+
+/**
+ * เหมือน pickAmount แต่คืนบรรทัดที่ใช้ด้วย และบรรทัดที่ "น่าจะเป็นยอดเงิน" แม้อ่านตัวเลขไม่ได้
+ * (ใช้ไปอ่านซ้ำแบบตัวเลขอย่างเดียว)
+ */
+export function pickAmountDetailed(lines: string[]): { value: number | null; line: number; labelLine: number } {
+  let labelLine = -1
+  for (let i = 0; i < lines.length; i++) if (lineLabel(lines[i]) === 'amount' && labelLine < 0) labelLine = i
+  const cands: Candidate[] = []
+  // ป้ายกำกับล่าสุดที่เห็น (ใช้กับบรรทัดตัวเลขที่ไม่มีป้ายของตัวเอง เช่นสลิปที่ป้ายอยู่บรรทัดบน)
+  let ctx: LineKind = 'none'
+  let ctxDist = 99
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i]
+    const own = lineLabel(l)
+    if (isMasked(l) || (/\d{1,2}[:.]\d{2}\s*(?:น|$)/.test(l) && /[ก-ฮ]\.[ก-ฮ]|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i.test(l))) {
+      // บรรทัดเลขบัญชีหรือวันเวลา: ไม่ใช่ยอดเงิน
+      if (own !== 'none') {
+        ctx = own
+        ctxDist = 0
+      }
+      continue
+    }
+    const effective: LineKind = own !== 'none' ? own : ctxDist <= 6 ? ctx : 'none'
+    if (effective === 'fee' || effective === 'bad') {
+      if (own !== 'none') {
+        ctx = own
+        ctxDist = 0
+      } else if (/\d/.test(l)) {
+        // ใช้ป้ายนี้ไปแล้วหนึ่งบรรทัดตัวเลข ไม่ลากไปบรรทัดถัดไป
+        ctx = 'none'
+      }
+      continue
+    }
+    MONEY.lastIndex = 0
+    for (let m = MONEY.exec(l); m; m = MONEY.exec(l)) {
+      const whole = m[1].replace(/,/g, '')
+      // ตัวเลขยาวไม่มีคอมมา (เลขอ้างอิง/บัญชี) ไม่ใช่ยอดเงิน
+      if (!m[2] && !m[1].includes(',') && whole.length > 6) continue
+      const value = parseBaht(whole + (m[2] ? '.' + m[2] : ''))
+      if (value == null || value <= 0) continue
+      const after = l.slice(m.index + m[0].length)
+      let score = 0
+      if (m[2]) score += 3
+      if (m[1].includes(',')) score += 1
+      if (BAHT_AFTER.test(after)) score += 3
+      if (own === 'amount') score += 5
+      else if (effective === 'amount') score += Math.max(1, 5 - ctxDist)
+      // ตัวเลขเป็นเนื้อหาหลักของบรรทัด
+      if (l.trim().startsWith(m[0].trim().slice(0, 1)) && l.replace(/[^\d]/g, '').length === whole.length + (m[2]?.length ?? 0)) score += 1
+      // มีตัวอักษรอังกฤษติดอยู่ เช่น EDC123 = รหัส ไม่ใช่เงิน
+      if (/[a-z]$/i.test(l.slice(0, m.index))) score -= 4
+      if (score >= 3) cands.push({ value, score, line: i })
+    }
+    if (own !== 'none') {
+      ctx = own
+      ctxDist = 0
+    } else if (!isNoise(l)) ctxDist += 1
+    else ctxDist += 0.25
+    // เจอยอดที่ชัดเจน (มีทศนิยมหรือคำว่าบาท) แล้ว ไม่ลากป้าย จำนวน ไปบรรทัดอื่น
+    if (effective === 'amount' && cands.some((c) => c.line === i && c.score >= 6)) ctx = 'none'
+  }
+  if (!cands.length) return { value: null, line: -1, labelLine }
+  cands.sort((a, b) => b.score - a.score || a.line - b.line)
+  return { value: cands[0].value, line: cands[0].line, labelLine }
+}
+
+const LABELED_TO = /^(?:ไปยัง|ไปที่|ถึง|ผู้รับ(?:เงิน)?|โอนให้|to)\s*:?\s*(.*)$/i
+const NOT_NAME = /สำเร็จ|successful|จำนวน|ค่าธรรมเนียม|บาท|thb|รหัส|เลขที่|อ้างอิง|ธนาคาร|bank|สแกน|ตรวจสอบ|คงเหลือ|^(?:จาก|from)\b/i
+
+function looksLikeName(l: string): boolean {
+  const letters = l.replace(/[^A-Za-z\u0E01-\u0E4E]/g, '').length
+  if (letters < 3) return false
+  if (NOT_NAME.test(l) || isMasked(l)) return false
+  if (/\d{1,2}\s*[ก-ฮ]\.[ก-ฮ]\.?\s*\d{2,4}/.test(l)) return false
+  return letters / l.replace(/\s/g, '').length >= 0.5
+}
+
+const cleanName = (s: string) =>
+  s
+    .replace(/^[^A-Za-z\u0E01-\u0E4E]+/, '')
+    .replace(/\s*(?:x{2,}|\*{2,}|[0-9-]{6,}).*$/i, '')
+    .trim()
+
+/** ต่อชื่อที่ขึ้นบรรทัดใหม่: ภาษาไทยต่อกันเลย ภาษาอังกฤษเว้นวรรค */
+function joinName(parts: string[]): string {
+  return parts.reduce((acc, p) => {
+    if (!acc) return p
+    return /[\u0E00-\u0E7F-]$/.test(acc) && /^[\u0E00-\u0E7F]/.test(p) ? acc + p : acc + ' ' + p
+  }, '')
+}
+
+export function pickRecipient(lines: string[]): string {
+  // 1) มีป้าย ไปยัง/ถึง/ผู้รับ
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(LABELED_TO)
+    if (m) {
+      const same = cleanName(m[1])
+      if (same && looksLikeName(same)) return same
+      const parts: string[] = []
+      for (let j = i + 1; j < lines.length && parts.length < 2; j++) {
+        if (isMasked(lines[j]) || !looksLikeName(lines[j])) {
+          if (parts.length) break
+          continue
+        }
+        parts.push(cleanName(lines[j]))
+      }
+      if (parts.length) return joinName(parts)
+    }
+  }
+  // 2) ไม่มีป้าย (เช่น make by KBank หรือรูปถ่ายที่ป้ายจางหาย): ชื่อที่อยู่ก่อนเลขบัญชีปิดหลักใบที่สอง
+  const masked = lines.map((l, i) => (isMasked(l) ? i : -1)).filter((i) => i >= 0)
+  if (masked.length >= 2) {
+    const parts: string[] = []
+    for (let j = masked[1] - 1; j > masked[0] && parts.length < 2; j--) {
+      if (looksLikeName(lines[j])) parts.unshift(cleanName(lines[j]))
+      else if (parts.length) break
+    }
+    if (parts.length) return joinName(parts)
+  }
+  // 3) เลขบัญชีจางหายไปด้วย (รูปถ่าย): กลุ่มบรรทัดชื่อกลุ่มสุดท้ายก่อนยอดเงิน (กลุ่มแรกคือผู้โอน)
+  const det = pickAmountDetailed(lines)
+  const stops = [det.line, det.labelLine].filter((i) => i >= 0)
+  const end = stops.length ? Math.min(...stops) : lines.length
+  const start = masked.length === 1 ? masked[0] + 1 : 0
+  const groups: string[][] = []
+  let cur: string[] = []
+  for (let i = start; i < end; i++) {
+    if (looksLikeName(lines[i])) cur.push(cleanName(lines[i]))
+    else if (cur.length) {
+      groups.push(cur)
+      cur = []
+    }
+  }
+  if (cur.length) groups.push(cur)
+  if (groups.length >= 2 || (masked.length === 1 && groups.length >= 1)) return joinName(groups[groups.length - 1].slice(0, 2))
+  // ชื่อผู้โอนกับผู้รับติดกันเป็นกลุ่มเดียว: บรรทัดแรกคือผู้โอน ที่เหลือคือผู้รับ
+  if (groups.length === 1 && groups[0].length >= 2 && masked.length === 0) return joinName(groups[0].slice(1, 3))
+  return ''
 }
 
 export function parseSlipText(raw: string): SlipData {
@@ -64,35 +244,8 @@ export function parseSlipText(raw: string): SlipData {
   const compact = text.replace(/\s+/g, '').toLowerCase()
   const looksLikeSlip = SLIP_KEYWORDS.some((k) => compact.includes(k))
 
-  // จำนวนเงิน: บรรทัดที่มีคำว่า "จำนวนเงิน"/"จำนวน"/"amount" (บรรทัดเดียวกันหรือบรรทัดถัดไป)
-  let amount: number | null = null
-  for (let i = 0; i < lines.length && amount == null; i++) {
-    if (/จำนวนเงิน|จำนวน|amount/i.test(lines[i]) && !/ค่าธรรมเนียม|fee/i.test(lines[i])) {
-      const rest = lines[i].replace(/.*(?:จำนวนเงิน|จำนวน|amount)\s*:?/i, '')
-      amount = amountFrom(rest) ?? (lines[i + 1] ? amountFrom(lines[i + 1]) : null)
-    }
-  }
-  // สำรอง: ตัวเลขที่ตามด้วย "บาท" ซึ่งไม่ใช่ค่าธรรมเนียม
-  if (amount == null) {
-    for (const l of lines) {
-      if (/ค่าธรรมเนียม|fee/i.test(l)) continue
-      const m = l.match(new RegExp(NUM.source + '\\s*(?:บาท|thb)', 'i'))
-      if (m) {
-        amount = parseBaht(m[1] + (m[2] ? '.' + m[2] : ''))
-        break
-      }
-    }
-  }
-
-  // ผู้รับ
-  let recipient = ''
-  for (let i = 0; i < lines.length && !recipient; i++) {
-    const m = lines[i].match(/^(?:ไปยัง|ไปที่|ถึง|ผู้รับ(?:เงิน)?|to)\s*:?\s*(.*)$/i)
-    if (m) {
-      recipient = m[1].trim() || (lines[i + 1] ?? '').trim()
-    }
-  }
-  recipient = recipient.replace(/\s*(?:x{2,}|\*{2,}|[0-9-]{6,}).*$/i, '').trim()
+  const amount = pickAmount(lines)
+  const recipient = pickRecipient(lines)
 
   // วันเวลา
   let date: number | null = null

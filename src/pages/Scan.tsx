@@ -106,7 +106,7 @@ export default function Scan() {
           : 'วางสลิปให้อยู่ในกรอบ'
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col">
       <header className="flex items-center justify-between px-4 pt-[calc(12px+env(safe-area-inset-top))]">
         <BackButton icon="close" label="ปิดหน้าสแกน" />
         <h1 className="font-head text-xl font-semibold text-white">สแกนสลิป</h1>
@@ -140,7 +140,7 @@ export default function Scan() {
         {phase === 'error' && <p className="mt-8 max-w-[300px] text-center text-[15px] text-white/85">{error}</p>}
       </div>
 
-      <div className="rounded-t-[28px] bg-cream px-4 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-choco">
+      <div className="rounded-t-[28px] bg-cream px-4 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-choco md:mb-8 md:rounded-[28px] md:px-6 md:pb-6">
         <div className="grid grid-cols-3 gap-1 rounded-[18px] bg-sand p-1">
           <button
             type="button"
@@ -178,7 +178,7 @@ export default function Scan() {
                 <CircleCheck size={18} aria-hidden /> เจอ QR บนสลิป ใช้กันบันทึกซ้ำให้แล้ว
               </p>
             )}
-            <SlipEditor draft={draft} onChange={setDraft} cats={cats} wallets={wallets} confidence={scan?.confidence} />
+            <SlipEditor draft={draft} onChange={setDraft} cats={cats} wallets={wallets} sure={scan?.amountSure} />
             <div className="mt-4 grid grid-cols-[2fr_3fr] gap-3">
               <Button variant="secondary" onClick={reset}>
                 สแกนใหม่

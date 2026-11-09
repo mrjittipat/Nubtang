@@ -9,6 +9,7 @@ import { Donut } from '../components/Donut'
 import { Card, EmptyState, IconButton, Mascot, Segmented, Sheet } from '../components/ui'
 import { TxRow } from '../components/TxRow'
 import { useTxActions } from '../db/useTxActions'
+import { Page } from '../components/AppShell'
 
 const DONUT = ['#4A2511', '#2F7A4A', '#F5C518', '#E8862E', '#B5531A']
 
@@ -45,7 +46,7 @@ export default function Summary() {
   const catTxs = openCat == null ? [] : txs.filter((t) => t.kind === kind && (t.categoryId ?? 0) === openCat && inMonth(t, month))
 
   return (
-    <div className="px-4 pt-[calc(16px+env(safe-area-inset-top))]">
+    <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-8">
       <header className="flex items-center justify-between gap-3">
         <h1 className="font-head text-[30px] font-bold">สรุป</h1>
         <div className="flex items-center rounded-2xl bg-card p-1">
@@ -62,7 +63,7 @@ export default function Summary() {
       </header>
 
       <Segmented
-        className="mt-4"
+        className="mt-4 md:max-w-[420px]"
         label="ประเภท"
         value={kind}
         onChange={setKind}
@@ -75,8 +76,8 @@ export default function Summary() {
       {raw && total === 0 ? (
         <EmptyState title={`ยังไม่มี${kind === 'expense' ? 'รายจ่าย' : 'รายรับ'}ใน${monthLabel(month)}`} text="จดรายการแรกแล้วกลับมาดูสรุปสวย ๆ ได้ที่นี่" />
       ) : (
-        <>
-          <Card className="mt-4 p-5">
+        <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
+          <Card className="p-5 md:p-8">
             <Donut data={chart} centerLabel={kind === 'expense' ? 'ใช้ไปทั้งหมด' : 'รับทั้งหมด'} centerValue={fmt(total)} />
             {prevTotal > 0 && diff !== 0 && (
               <div className={`mt-5 flex items-center gap-3 rounded-[18px] p-3 ${(kind === 'expense') === diff > 0 ? 'bg-income-soft' : 'bg-squirrel-soft'}`}>
@@ -106,7 +107,7 @@ export default function Summary() {
             )}
           </Card>
 
-          <ul className="mt-4 flex flex-col">
+          <ul className="mt-4 flex flex-col lg:mt-0 lg:rounded-[22px] lg:bg-card lg:px-5 lg:py-2">
             {rows.map((r, i) => {
               const c = catMap.get(r.categoryId)
               return (
@@ -127,7 +128,7 @@ export default function Summary() {
               )
             })}
           </ul>
-        </>
+        </div>
       )}
 
       <Sheet open={openCat != null} onClose={() => setOpenCat(null)} title={`${catMap.get(openCat ?? -1)?.name ?? 'ไม่ระบุหมวด'} · ${monthLabel(month)}`}>
@@ -137,6 +138,6 @@ export default function Summary() {
           ))}
         </div>
       </Sheet>
-    </div>
+    </Page>
   )
 }

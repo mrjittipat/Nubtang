@@ -13,6 +13,7 @@ import { parseQuickEntry } from '../lib/quickEntry'
 import { useToast } from '../components/Toast'
 import { EmptyState, IconButton, Mascot, ProgressBar } from '../components/ui'
 import { TxRow } from '../components/TxRow'
+import { Page } from '../components/AppShell'
 
 // Web Speech API (ยังไม่อยู่ใน lib.dom ของ TypeScript ทุกเวอร์ชัน)
 type SpeechRec = {
@@ -161,7 +162,9 @@ export default function Home() {
   }, [txs, showAll])
 
   return (
-    <div className="px-4 pt-[calc(16px+env(safe-area-inset-top))]">
+    <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-8">
+      <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-8">
+      <div className="lg:sticky lg:top-8">
       <header className="flex items-center gap-3">
         <Mascot size={56} />
         <div className="min-w-0 flex-1">
@@ -178,7 +181,8 @@ export default function Home() {
         </IconButton>
       </header>
 
-      <section className="mt-4 rounded-[26px] bg-choco p-5 text-white" aria-label="ภาพรวมเดือนนี้">
+      <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-1">
+      <section className="rounded-[26px] bg-choco p-5 text-white" aria-label="ภาพรวมเดือนนี้">
         <div className="flex items-center justify-between">
           <p className="text-[15px] text-white/80">คงเหลือเดือน {thaiMonth(now)}</p>
           <Link to="/wallets" className="inline-flex min-h-[36px] items-center gap-0.5 rounded-full bg-white/12 px-3 text-sm">
@@ -209,7 +213,7 @@ export default function Home() {
       </section>
 
       {daily ? (
-        <section className="mt-4 rounded-[24px] bg-coin p-5 text-choco" aria-label="งบวันนี้">
+        <section className="flex flex-col justify-center rounded-[24px] bg-coin p-5 text-choco" aria-label="งบวันนี้">
           <div className="flex items-baseline justify-between gap-2">
             <p className="font-head font-semibold">{daily.leftToday >= 0 ? 'วันนี้ใช้ได้อีก' : 'วันนี้ใช้เกินงบ'}</p>
             <p className="text-sm">จากงบวันละ {fmt(daily.perDay)}</p>
@@ -226,11 +230,12 @@ export default function Home() {
           </div>
         </section>
       ) : (
-        <Link to="/budget" className="mt-4 flex min-h-[64px] items-center justify-between rounded-[24px] bg-coin px-5 py-4 font-head font-medium">
+        <Link to="/budget" className="flex min-h-[64px] items-center justify-between rounded-[24px] bg-coin px-5 py-4 font-head font-medium">
           ตั้งงบรายเดือน แล้วน้องกระรอกจะบอกงบรายวันให้
           <ChevronRight size={20} aria-hidden />
         </Link>
       )}
+      </div>
 
       <form onSubmit={onSubmit} className="mt-4 flex items-center gap-2 rounded-[22px] bg-card p-2 pl-4 shadow-[0_2px_10px_rgba(74,37,17,0.05)]">
         <label htmlFor="quick" className="sr-only">
@@ -254,8 +259,9 @@ export default function Home() {
           <ScanLine size={22} aria-hidden />
         </Link>
       </form>
+      </div>
 
-      <section className="mt-5" aria-label="รายการล่าสุด">
+      <section className="mt-5 lg:mt-0 lg:rounded-[24px] lg:bg-card lg:p-5" aria-label="รายการล่าสุด">
         {txsRaw && txs.length === 0 && (
           <EmptyState title="ยังไม่มีรายการเลย" text={'ลองพิมพ์ "ข้าวมันไก่ 50" ในช่องด้านบน หรือกดปุ่ม + ด้านล่าง'} />
         )}
@@ -278,12 +284,14 @@ export default function Home() {
                   wallets={walletMap}
                   onTap={() => edit(t)}
                   onDelete={() => remove(t)}
+                  surface="bg-cream lg:bg-card"
                 />
               ))}
             </div>
           </div>
         ))}
       </section>
-    </div>
+      </div>
+    </Page>
   )
 }

@@ -7,3 +7,4 @@ public/tessdata
 public/tesseract
 *.pdf
 .claude
+e2e

@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router'
-import AppShell, { Frame } from './components/AppShell'
+import AppShell, { AuthFrame, Frame } from './components/AppShell'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { ToastProvider } from './components/Toast'
 import { Mascot } from './components/ui'
@@ -37,11 +37,11 @@ function RequireAuth({ children }: { children: ReactNode }) {
 }
 
 /** หน้าสำหรับคนที่ยังไม่ล็อกอิน */
-function GuestOnly({ children }: { children: ReactNode }) {
+function GuestOnly({ children, aside = true }: { children: ReactNode; aside?: boolean }) {
   const { user, ready } = useAuth()
   if (!ready) return <Loading />
   if (user) return <Navigate to="/" replace />
-  return <Frame>{children}</Frame>
+  return <AuthFrame aside={aside}>{children}</AuthFrame>
 }
 
 export default function App() {
@@ -51,19 +51,23 @@ export default function App() {
         <ToastProvider>
           <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/welcome" element={<GuestOnly><Welcome /></GuestOnly>} />
+            <Route path="/welcome" element={<GuestOnly aside={false}><Welcome /></GuestOnly>} />
             <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
-            <Route path="/register" element={<Frame><Register /></Frame>} />
+            <Route path="/register" element={<AuthFrame><Register /></AuthFrame>} />
             <Route element={<RequireAuth><AppShell /></RequireAuth>}>
               <Route path="/" element={<Home />} />
               <Route path="/summary" element={<Summary />} />
               <Route path="/budget" element={<Budget />} />
               <Route path="/wallets" element={<Wallets />} />
             </Route>
-            <Route path="/add" element={<RequireAuth><Frame><Add /></Frame></RequireAuth>} />
-            <Route path="/installments" element={<RequireAuth><Frame><Installments /></Frame></RequireAuth>} />
-            <Route path="/scan" element={<RequireAuth><Frame dark><Scan /></Frame></RequireAuth>} />
-            <Route path="/scan/multi" element={<RequireAuth><Frame><ScanMulti /></Frame></RequireAuth>} />
+            <Route element={<RequireAuth><AppShell tabs={false} /></RequireAuth>}>
+              <Route path="/add" element={<Add />} />
+              <Route path="/installments" element={<Installments />} />
+              <Route path="/scan/multi" element={<ScanMulti />} />
+            </Route>
+            <Route element={<RequireAuth><AppShell tabs={false} dark /></RequireAuth>}>
+              <Route path="/scan" element={<Scan />} />
+            </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </Suspense>

@@ -206,10 +206,10 @@ export default function ScanMulti() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <TopBar title="สแกนหลายใบ" />
+      <TopBar title="สแกนหลายใบ" width="medium" />
       <input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={onPick} aria-label="เลือกรูปหลายรูปจากคลังภาพ" />
 
-      <div className={`flex-1 px-4 ${slips.length ? 'pb-[calc(150px+env(safe-area-inset-bottom))]' : 'pb-8'}`}>
+      <div className={`mx-auto w-full max-w-[860px] flex-1 px-4 md:px-6 ${slips.length ? 'pb-[calc(150px+env(safe-area-inset-bottom))]' : 'pb-8'}`}>
         {items.length === 0 ? (
           <>
             <Card className="p-5 text-center">
@@ -354,7 +354,7 @@ export default function ScanMulti() {
             ) : (
               <>
                 <p className="mt-4 mb-2 text-[14px] text-muted">กดค้างที่รูปเพื่อย้ายไปเป็นสลิป</p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-2 md:grid-cols-5 lg:grid-cols-6">
                   {others.map((x) => (
                     <button
                       key={x.key}
@@ -388,7 +388,8 @@ export default function ScanMulti() {
       </div>
 
       {slips.length > 0 && (
-        <div className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-line bg-cream px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:left-64">
+          <div className="mx-auto w-full max-w-[860px] px-4 md:px-6">
           <div className="flex justify-between text-[15px]">
             <span>
               รายจ่าย <b className="font-head text-expense">{fmt(totals.exp)}</b>
@@ -400,6 +401,7 @@ export default function ScanMulti() {
           <Button variant="dark" className="mt-2 w-full" disabled={!chosen.length || saving} onClick={saveAll}>
             {saving ? 'กำลังบันทึก…' : `บันทึก ${chosen.length} รายการ`}
           </Button>
+          </div>
         </div>
       )}
 
@@ -407,7 +409,7 @@ export default function ScanMulti() {
         {editing?.draft && (
           <>
             {editing.thumbUrl && <img src={editing.thumbUrl} alt="รูปสลิป" className="mx-auto mb-3 max-h-40 rounded-lg" />}
-            <SlipEditor draft={editing.draft} onChange={(d) => patch(editing.key, { draft: d })} cats={cats} wallets={wallets} confidence={editing.scan?.confidence} />
+            <SlipEditor draft={editing.draft} onChange={(d) => patch(editing.key, { draft: d })} cats={cats} wallets={wallets} sure={editing.scan?.amountSure} />
             <Button variant="dark" className="mt-4 w-full" onClick={() => setEditKey(null)}>
               เสร็จแล้ว
             </Button>

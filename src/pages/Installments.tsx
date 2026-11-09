@@ -13,6 +13,7 @@ import { MoneyInput } from '../components/MoneyInput'
 import { Button, Card, EmptyState, Field, Segmented, SelectField, Sheet, TopBar } from '../components/ui'
 import { useToast } from '../components/Toast'
 import type { Installment } from '../db/types'
+import { Page } from '../components/AppShell'
 
 const MONTH_CHOICES = [3, 4, 6, 10, 12]
 
@@ -90,7 +91,8 @@ export default function Installments() {
   return (
     <div className="pb-[calc(24px+env(safe-area-inset-bottom))]">
       <TopBar title="ผ่อนสินค้า" />
-      <div className="px-4">
+      <Page className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+        <div>
         <section className="rounded-[26px] bg-choco p-5 text-white">
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -143,7 +145,8 @@ export default function Installments() {
           })}
         </div>
 
-        <Card className="mt-5 p-4">
+        </div>
+        <Card className="mt-5 p-4 md:p-6 lg:mt-0">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-head text-[20px] font-semibold">คำนวณก่อนผ่อน</h2>
             <span className="text-muted">
@@ -217,7 +220,7 @@ export default function Installments() {
             </Button>
           </div>
         </Card>
-      </div>
+      </Page>
 
       <Sheet open={del != null} onClose={() => setDel(null)} title={del?.name ?? ''}>
         {del && (

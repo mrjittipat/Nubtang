@@ -19,6 +19,7 @@ import { BackButton, Button, Card, EmptyState, Field, IconButton, Mascot, Progre
 import { TxRow } from '../components/TxRow'
 import { useToast } from '../components/Toast'
 import type { Wallet, WalletType } from '../db/types'
+import { Page } from '../components/AppShell'
 
 const TYPES: WalletType[] = ['cash', 'bank', 'ewallet', 'credit']
 
@@ -158,8 +159,8 @@ export default function Wallets() {
           </IconButton>
         }
       />
-      <div className="px-4">
-        <section className="flex items-center gap-3 rounded-[26px] bg-choco p-5 text-white">
+      <Page>
+        <section className="flex items-center gap-3 rounded-[26px] bg-choco p-5 text-white md:p-6">
           <div className="min-w-0 flex-1">
             <p className="text-[15px] text-white/80">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
             <p className="mt-1 font-head text-[34px] leading-tight font-bold tabular">{fmt(net)}</p>
@@ -181,7 +182,7 @@ export default function Wallets() {
             <EmptyState title="ยังไม่มีกระเป๋าเงิน" text="เพิ่มกระเป๋าใบแรก เช่น เงินสดหรือบัญชีธนาคาร" action={<Button onClick={() => openWallet()}>เพิ่มกระเป๋า</Button>} />
           </Card>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
             {wallets.map((w) => {
               const st = WALLET_STYLE[w.type]
               const bal = balances.get(w.id!) ?? 0
@@ -222,6 +223,8 @@ export default function Wallets() {
           </div>
         )}
 
+        <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-8">
+        <div>
         {sel && (
           <>
             <div className="mt-6 mb-2 flex items-center justify-between gap-2">
@@ -250,8 +253,10 @@ export default function Wallets() {
             </Card>
           </>
         )}
+        </div>
 
-        <h2 className="mt-8 mb-2 font-head text-[19px] font-semibold">ตั้งค่า</h2>
+        <div>
+        <h2 className="mt-8 mb-2 font-head text-[19px] font-semibold lg:mt-6">ตั้งค่า</h2>
         <Card className="mb-6 overflow-hidden">
           <div className="flex items-center gap-3 border-b border-line p-4">
             <Mascot size={48} />
@@ -277,7 +282,9 @@ export default function Wallets() {
             <LogOut size={20} aria-hidden className="text-muted" /> <span className="flex-1">ออกจากระบบ</span>
           </button>
         </Card>
-      </div>
+        </div>
+        </div>
+      </Page>
 
       {/* ชีตโอน */}
       <Sheet open={transferOpen} onClose={() => setTransferOpen(false)} title="โอนระหว่างกระเป๋า">

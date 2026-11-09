@@ -66,9 +66,10 @@ export function BackButton({ to, label = 'ย้อนกลับ', icon = 'bac
 }
 
 /** หัวหน้าแบบมีปุ่มย้อนกลับ ชื่อหน้าอยู่กลาง */
-export function TopBar({ title, left, right }: { title: string; left?: ReactNode; right?: ReactNode }) {
+export function TopBar({ title, left, right, width = 'wide' }: { title: string; left?: ReactNode; right?: ReactNode; width?: 'wide' | 'narrow' | 'medium' }) {
+  const max = width === 'narrow' ? 'max-w-[520px]' : width === 'medium' ? 'max-w-[860px]' : 'max-w-[1180px]'
   return (
-    <header className="flex items-center justify-between gap-2 px-4 pt-[calc(12px+env(safe-area-inset-top))] pb-2">
+    <header className={`mx-auto flex w-full ${max} items-center justify-between gap-2 px-4 pt-[calc(12px+env(safe-area-inset-top))] pb-2 md:px-6 lg:px-8 lg:pt-8`}>
       <div className="w-12">{left ?? <BackButton />}</div>
       <h1 className="truncate font-head text-xl font-semibold">{title}</h1>
       <div className="flex w-12 justify-end">{right}</div>
@@ -214,21 +215,28 @@ export function Sheet({
   children: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  // เก็บ onClose ไว้ใน ref: ผู้เรียกมักส่งฟังก์ชันใหม่ทุกครั้งที่ render
+  // ถ้าใส่เป็น dependency ของ effect จะโฟกัสกล่องใหม่ทุกครั้งที่พิมพ์ ทำให้คีย์บอร์ดมือถือปิดเอง
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  })
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    ref.current?.focus()
+    // โฟกัสกล่องเฉพาะตอนเปิด และเฉพาะเมื่อยังไม่มีช่องกรอกในกล่องที่ถูกโฟกัสอยู่
+    if (!ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true })
     return () => {
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
     }
-  }, [open, onClose])
+  }, [open])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
       <button type="button" aria-label="ปิด" className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div
         ref={ref}
@@ -236,9 +244,9 @@ export function Sheet({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="anim-sheet relative max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[28px] bg-cream px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] text-choco outline-none"
+        className="anim-sheet relative max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[28px] bg-cream px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] text-choco outline-none md:max-w-[520px] md:rounded-[28px] md:px-6 md:pt-5 md:pb-6"
       >
-        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" aria-hidden />
+        <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line md:hidden" aria-hidden />
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-head text-xl font-semibold">{title}</h2>
           <IconButton label="ปิด" onClick={onClose} className="h-11 w-11 bg-sand">

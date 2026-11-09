@@ -1,11 +1,13 @@
 /**
- * ถ่าย screenshot ทุกหน้าที่ความกว้าง 360 / 390 / 430 / 1280 px เก็บใน screenshots/
+ * ถ่าย screenshot ทุกหน้าที่ความกว้างมือถือ แท็บเล็ต โน้ตบุ๊ก และคอม เก็บใน screenshots/
  * พร้อมตรวจว่าไม่มีหน้าไหนเลื่อนแนวนอนได้
  * รัน: npm run screens
  */
 import { test, expect, type Page } from '@playwright/test'
 
-const WIDTHS = [360, 390, 430, 1280]
+const WIDTHS = [360, 390, 430, 768, 1024, 1280, 1440]
+/** ความสูงจอของแต่ละความกว้าง */
+const heightOf = (w: number) => (w >= 1280 ? 860 : w >= 1024 ? 768 : w >= 768 ? 1024 : 844)
 const PUBLIC = ['/welcome', '/login', '/register']
 const PRIVATE = ['/', '/add', '/summary', '/budget', '/wallets', '/installments', '/scan', '/scan/multi']
 
@@ -23,7 +25,7 @@ test('screenshot ทุกหน้า', async ({ browser }) => {
   const page = await ctx.newPage()
   for (const path of PUBLIC) {
     for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: width >= 1000 ? 800 : 844 })
+      await page.setViewportSize({ width, height: heightOf(width) })
       await page.goto(path)
       await page.waitForLoadState('networkidle')
       await page.waitForTimeout(300)
@@ -45,7 +47,7 @@ test('screenshot ทุกหน้า', async ({ browser }) => {
 
   for (const path of PRIVATE) {
     for (const width of WIDTHS) {
-      const height = path === '/add' && width < 1000 ? 667 : width >= 1000 ? 800 : 844
+      const height = path === '/add' && width < 768 ? 667 : heightOf(width)
       await page.setViewportSize({ width, height })
       await page.goto(path)
       await page.waitForLoadState('networkidle')
@@ -60,4 +62,24 @@ test('screenshot ทุกหน้า', async ({ browser }) => {
     }
   }
   await ctx.close()
+})
+
+test('พิมพ์ในช่องกรอกบนชีตได้ต่อเนื่อง โฟกัสไม่หลุด (คีย์บอร์ดมือถือไม่ปิดเอง)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/register')
+  await page.getByLabel('ชื่อเล่น').fill('พิมพ์ยาว')
+  await page.getByLabel('อีเมล').fill(`typing-${Date.now()}@nubtung.test`)
+  await page.getByLabel('ตั้งรหัสผ่าน').fill('Typing#2569x')
+  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: 'สมัครสมาชิก' }).click()
+  await page.getByRole('button', { name: 'เริ่มจากศูนย์' }).click()
+  await page.waitForURL('**/')
+  await page.goto('/budget')
+  await page.getByRole('button', { name: 'สร้างเป้าหมาย' }).click()
+  const name = page.getByRole('dialog').getByLabel('ชื่อเป้าหมาย')
+  await name.click()
+  // พิมพ์ทีละตัวแบบคีย์บอร์ดจริง
+  await page.keyboard.type('ทริปญี่ปุ่น 2570', { delay: 30 })
+  await expect(name).toHaveValue('ทริปญี่ปุ่น 2570')
+  await expect(name).toBeFocused()
 })
