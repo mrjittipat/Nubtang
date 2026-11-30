@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, ChevronRight, Pencil, Plus, Settings as SettingsIcon } from 'lucide-react'
+import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronRight, Pencil, Plus, Settings as SettingsIcon } from 'lucide-react'
 import { db } from '../db/db'
 import { useUserId } from '../auth/AuthContext'
-import { useCategoryMap, useTransactions, useWalletMap, useWallets } from '../db/hooks'
+import { useCategories, useCategoryMap, useTransactions, useWalletMap, useWallets } from '../db/hooks'
 import { netWorth, walletBalances } from '../db/calc'
 import { WALLET_STYLE } from '../db/defaults'
 import { useTxActions } from '../db/useTxActions'
 import { fmt, parseBaht, satangToBahtString } from '../lib/money'
 import { Icon } from '../components/Icon'
 import { MoneyInput } from '../components/MoneyInput'
-import { Button, Card, EmptyState, Field, IconButton, ProgressBar, SelectField, Sheet } from '../components/ui'
+import { Button, Card, EmptyState, Field, IconButton, ProgressBar, Segmented, SelectField, Sheet } from '../components/ui'
 import { TxRow } from '../components/TxRow'
 import { useToast } from '../components/Toast'
 import type { Wallet, WalletType } from '../db/types'
@@ -24,6 +24,7 @@ export default function Wallets() {
   const toast = useToast()
   const wallets = useWallets()
   const walletMap = useWalletMap()
+  const cats = useCategories()
   const catMap = useCategoryMap()
   const txs = useTransactions()
   const { edit, remove } = useTxActions()
@@ -124,6 +125,57 @@ export default function Wallets() {
   }
   const wTxCount = wEdit?.id ? txs.filter((t) => t.walletId === wEdit.id || t.toWalletId === wEdit.id).length : 0
 
+  // ---- เพิ่ม/ลบเงินในกระเป๋า ----
+  const [adjOpen, setAdjOpen] = useState(false)
+  const [adjKind, setAdjKind] = useState<'income' | 'expense'>('income')
+  const [adjAmt, setAdjAmt] = useState('')
+  const [adjNote, setAdjNote] = useState('')
+  const [adjCatId, setAdjCatId] = useState<number | undefined>()
+  const adjCats = cats.filter((c) => c.kind === adjKind)
+  const effectiveAdjCatId = adjCats.some((c) => c.id === adjCatId) ? adjCatId : adjCats[0]?.id
+
+  function openAdjust(kind: 'income' | 'expense') {
+    if (!sel) return
+    setAdjKind(kind)
+    setAdjAmt('')
+    setAdjNote('')
+    setAdjCatId(cats.find((c) => c.kind === kind)?.id)
+    setAdjOpen(true)
+  }
+
+  async function saveAdjust() {
+    if (!sel?.id) return
+    const amount = parseBaht(adjAmt) ?? 0
+    if (amount <= 0) {
+      toast.show('ใส่จำนวนเงินก่อนนะ', { tone: 'error' })
+      return
+    }
+    if (!adjNote.trim()) {
+      toast.show(adjKind === 'income' ? 'ระบุด้วยนะว่าเงินนี้ได้มาจากไหน' : 'ระบุรายการที่ใช้เงินด้วยนะ', { tone: 'error' })
+      return
+    }
+    const txId = (await db.transactions.add({
+      userId: uid,
+      kind: adjKind,
+      amount,
+      walletId: sel.id,
+      categoryId: effectiveAdjCatId,
+      note: adjNote.trim(),
+      date: Date.now(),
+      source: 'manual',
+    })) as number
+    setAdjOpen(false)
+    toast.show(
+      adjKind === 'income'
+        ? `เพิ่มเงิน ${fmt(amount)} เข้า ${sel.name} แล้ว (${adjNote.trim()})`
+        : `ลบเงิน ${fmt(amount)} จาก ${sel.name} แล้ว (${adjNote.trim()})`,
+      {
+        actionLabel: 'เลิกทำ',
+        onAction: () => void db.transactions.delete(txId),
+      },
+    )
+  }
+
   return (
     <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-6">
       <header className="flex items-center justify-between gap-2">
@@ -210,18 +262,34 @@ export default function Wallets() {
 
         {sel && (
           <section className="mt-6 pb-4">
-            <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="truncate font-head text-[19px] font-semibold">รายการล่าสุด · {sel.name}</h2>
                 <p className="text-sm text-muted">แตะกระเป๋าด้านบนเพื่อสลับ</p>
               </div>
-              <button
-                type="button"
-                onClick={() => openWallet(sel)}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[15px] text-muted transition hover:bg-sand/60 hover:text-choco"
-              >
-                <Pencil size={16} aria-hidden /> แก้ไขกระเป๋า
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => openAdjust('income')}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl bg-income-soft px-3.5 font-head text-[15px] font-semibold text-income transition hover:brightness-95 active:scale-[0.98]"
+                >
+                  <ArrowUp size={16} aria-hidden /> เพิ่มเงิน
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAdjust('expense')}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl bg-expense-soft px-3.5 font-head text-[15px] font-semibold text-expense transition hover:brightness-95 active:scale-[0.98]"
+                >
+                  <ArrowDown size={16} aria-hidden /> ลบเงิน
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openWallet(sel)}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[15px] text-muted transition hover:bg-sand/60 hover:text-choco"
+                >
+                  <Pencil size={16} aria-hidden /> แก้ไขกระเป๋า
+                </button>
+              </div>
             </div>
             <Card className="px-4 py-1">
               {selTxs.length === 0 && <p className="py-6 text-center text-muted">ยังไม่มีรายการในกระเป๋านี้</p>}
@@ -325,6 +393,55 @@ export default function Wallets() {
                   ลบกระเป๋านี้
                 </button>
               ))}
+          </div>
+        )}
+      </Sheet>
+
+      {/* ชีตเพิ่ม/ลบเงินในกระเป๋า */}
+      <Sheet open={adjOpen && sel != null} onClose={() => setAdjOpen(false)} title={`${adjKind === 'income' ? 'เพิ่มเงิน' : 'ลบเงิน'} · ${sel?.name ?? ''}`}>
+        {sel && (
+          <div className="flex flex-col gap-4">
+            <Segmented
+              label="ประเภทการปรับยอด"
+              value={adjKind}
+              onChange={(k) => {
+                setAdjKind(k)
+                setAdjCatId(cats.find((c) => c.kind === k)?.id)
+              }}
+              options={[
+                { value: 'income', label: 'เพิ่มเงินเข้า' },
+                { value: 'expense', label: 'ลบเงินออก' },
+              ]}
+            />
+            <p className="-mt-1 text-sm text-muted">
+              ยอดคงเหลือใน {sel.name}: <b className="font-head text-choco">{fmt(balances.get(sel.id!) ?? 0)}</b>
+            </p>
+            <MoneyInput label="จำนวนเงิน (บาท)" value={adjAmt} onChange={setAdjAmt} autoFocus />
+            <div className="flex gap-2">
+              {[50, 100, 500, 1000].map((v) => (
+                <button key={v} type="button" onClick={() => setAdjAmt(String(v))} className="min-h-[44px] flex-1 rounded-2xl bg-sand font-head text-[15px] font-medium">
+                  ฿{v.toLocaleString()}
+                </button>
+              ))}
+            </div>
+            <Field
+              label={adjKind === 'income' ? 'เงินนี้ได้มาจากไหน / รายการ' : 'ใช้เงินไปกับอะไร / รายการ'}
+              placeholder={adjKind === 'income' ? 'เช่น เงินเดือน, ขายของ, โบนัส, แม่ให้' : 'เช่น ค่าอาหาร, ซื้อของ, ถอนใช้'}
+              value={adjNote}
+              onChange={(e) => setAdjNote(e.target.value)}
+            />
+            {adjCats.length > 0 && (
+              <SelectField label="หมวดหมู่" value={effectiveAdjCatId ?? ''} onChange={(v) => setAdjCatId(Number(v))}>
+                {adjCats.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </SelectField>
+            )}
+            <Button variant={adjKind === 'income' ? 'dark' : 'danger'} onClick={saveAdjust}>
+              {adjKind === 'income' ? `เพิ่มเงินเข้า ${sel.name}` : `ลบเงินออกจาก ${sel.name}`}
+            </Button>
           </div>
         )}
       </Sheet>
