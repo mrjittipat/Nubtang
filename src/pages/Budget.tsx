@@ -12,7 +12,7 @@ import { addMonths, daysInMonth, monthKey, startOfDay, dateInMonth } from '../li
 import { fmt, parseBaht, satangToBahtString } from '../lib/money'
 import { GOAL_ICONS, Icon } from '../components/Icon'
 import { MoneyInput } from '../components/MoneyInput'
-import { Button, Card, EmptyState, Field, Mascot, ProgressBar, SelectField, Sheet } from '../components/ui'
+import { Button, Card, EmptyState, Field, Mascot, ProgressBar, Segmented, SelectField, Sheet } from '../components/ui'
 import { useToast } from '../components/Toast'
 import type { Bill, Budget as BudgetT, Goal } from '../db/types'
 import { Page } from '../components/AppShell'
@@ -41,9 +41,10 @@ function GoalCard({
   onDrop: (e: DragEvent<HTMLDivElement>) => void
 }) {
   const today = startOfDay(Date.now())
-  const daysLeft = goal.deadline ? Math.max(0, Math.ceil((goal.deadline - today) / DAY)) : 0
-  const plan = goalPlan(goal.target, goal.saved, daysLeft)
-  const done = goal.saved >= goal.target
+  const hasTarget = goal.target > 0
+  const daysLeft = hasTarget && goal.deadline ? Math.max(0, Math.ceil((goal.deadline - today) / DAY)) : 0
+  const plan = hasTarget ? goalPlan(goal.target, goal.saved, daysLeft) : null
+  const done = hasTarget && goal.saved >= goal.target
   return (
     <div
       onDragOver={onDragOver}
@@ -70,18 +71,26 @@ function GoalCard({
       <p className="mt-3 truncate font-head text-[17px] font-semibold">{goal.name}</p>
       <p className="mt-1 flex flex-wrap items-baseline gap-x-1 font-head tabular">
         <span className="text-[19px] font-bold sm:text-[22px]">{fmt(goal.saved)}</span>
-        <span className={`text-xs whitespace-nowrap sm:text-sm ${dark ? 'text-white/75' : 'text-muted'}`}>/ {fmt(goal.target)}</span>
+        {hasTarget && <span className={`text-xs whitespace-nowrap sm:text-sm ${dark ? 'text-white/75' : 'text-muted'}`}>/ {fmt(goal.target)}</span>}
       </p>
-      <div className="mt-2">
-        <ProgressBar
-          value={goal.target ? goal.saved / goal.target : 0}
-          color={dark ? '#F5C518' : '#2F7A4A'}
-          track={dark ? 'rgba(255,255,255,0.18)' : '#F6E6CF'}
-          label={`ความคืบหน้า ${goal.name}`}
-        />
-      </div>
+      {hasTarget && (
+        <div className="mt-2">
+          <ProgressBar
+            value={goal.saved / goal.target}
+            color={dark ? '#F5C518' : '#2F7A4A'}
+            track={dark ? 'rgba(255,255,255,0.18)' : '#F6E6CF'}
+            label={`ความคืบหน้า ${goal.name}`}
+          />
+        </div>
+      )}
       <p className={`mt-2 flex-1 text-[13px] leading-snug ${dark ? 'text-white/80' : 'text-muted'}`}>
-        {done ? 'ถึงเป้าแล้ว เก่งมาก!' : daysLeft > 0 ? `ออมวันละ ${fmt(plan.perDay)} ถึงเป้าใน ${daysLeft} วัน` : `ขาดอีก ${fmt(goal.target - goal.saved)}`}
+        {!hasTarget
+          ? 'กระปุกออมปกติ · ไม่กำหนดเป้าหมาย'
+          : done
+            ? 'ถึงเป้าแล้ว เก่งมาก!'
+            : daysLeft > 0 && plan
+              ? `ออมวันละ ${fmt(plan.perDay)} ถึงเป้าใน ${daysLeft} วัน`
+              : `ขาดอีก ${fmt(goal.target - goal.saved)}`}
       </p>
       <button
         type="button"
@@ -130,18 +139,27 @@ export default function Budget() {
 
   // ---- กระปุก ----
   const [goalSheet, setGoalSheet] = useState(false)
+  const [gMode, setGMode] = useState<'target' | 'normal'>('target')
   const [gName, setGName] = useState('')
   const [gTarget, setGTarget] = useState('')
   const [gDays, setGDays] = useState('90')
   const [gIcon, setGIcon] = useState(GOAL_ICONS[0])
   async function createGoal() {
-    const target = parseBaht(gTarget) ?? 0
-    if (!gName.trim() || target <= 0) {
-      toast.show('ใส่ชื่อและเป้าหมายให้ครบก่อนนะ', { tone: 'error' })
+    if (!gName.trim()) {
+      toast.show('ใส่ชื่อกระปุกก่อนนะ', { tone: 'error' })
       return
     }
-    const days = Math.max(1, Number(gDays) || 90)
-    await db.goals.add({ userId: uid, name: gName.trim(), target, saved: 0, icon: gIcon, deadline: startOfDay(now) + days * DAY })
+    if (gMode === 'target') {
+      const target = parseBaht(gTarget) ?? 0
+      if (target <= 0) {
+        toast.show('ใส่ยอดเป้าหมายให้ครบก่อนนะ', { tone: 'error' })
+        return
+      }
+      const days = Math.max(1, Number(gDays) || 90)
+      await db.goals.add({ userId: uid, name: gName.trim(), target, saved: 0, icon: gIcon, deadline: startOfDay(now) + days * DAY })
+    } else {
+      await db.goals.add({ userId: uid, name: gName.trim(), target: 0, saved: 0, icon: gIcon })
+    }
     setGoalSheet(false)
     setGName('')
     setGTarget('')
@@ -187,7 +205,7 @@ export default function Budget() {
       }
     })
     const goalRef = depositGoal
-    const reached = nextSaved >= depositGoal.target
+    const reached = depositGoal.target > 0 && nextSaved >= depositGoal.target
     setDepositGoal(null)
     setDepAmt('')
     toast.show(
@@ -492,11 +510,33 @@ export default function Budget() {
       </div>
 
       {/* ชีตสร้างกระปุก */}
-      <Sheet open={goalSheet} onClose={() => setGoalSheet(false)} title="สร้างเป้าหมายใหม่">
+      <Sheet open={goalSheet} onClose={() => setGoalSheet(false)} title="สร้างกระปุกใหม่">
         <div className="flex flex-col gap-4">
-          <Field label="ชื่อเป้าหมาย" placeholder="เช่น ทริปเที่ยวทะเล" value={gName} onChange={(e) => setGName(e.target.value)} />
-          <MoneyInput label="เป้าหมาย (บาท)" value={gTarget} onChange={setGTarget} />
-          <Field label="อยากถึงเป้าในกี่วัน" inputMode="numeric" value={gDays} onChange={(e) => setGDays(e.target.value.replace(/\D/g, ''))} />
+          <Segmented
+            label="รูปแบบกระปุก"
+            value={gMode}
+            onChange={setGMode}
+            options={[
+              { value: 'normal', label: 'สร้างปกติ' },
+              { value: 'target', label: 'แบบกำหนดเป้าหมาย' },
+            ]}
+          />
+          <Field
+            label={gMode === 'target' ? 'ชื่อเป้าหมาย' : 'ชื่อกระปุก'}
+            placeholder={gMode === 'target' ? 'เช่น ทริปเที่ยวทะเล' : 'เช่น เงินสำรองฉุกเฉิน'}
+            value={gName}
+            onChange={(e) => setGName(e.target.value)}
+          />
+          {gMode === 'target' ? (
+            <>
+              <MoneyInput label="เป้าหมาย (บาท)" value={gTarget} onChange={setGTarget} />
+              <Field label="อยากถึงเป้าในกี่วัน" inputMode="numeric" value={gDays} onChange={(e) => setGDays(e.target.value.replace(/\D/g, ''))} />
+            </>
+          ) : (
+            <p className="rounded-2xl bg-sand/70 px-4 py-3 text-sm text-muted">
+              ออมเงินได้เรื่อย ๆ โดยไม่กำหนดยอดเป้าหมายหรือวันครบกำหนด
+            </p>
+          )}
           <div>
             <p className="mb-2 font-head text-[15px] font-medium">ไอคอน</p>
             <div role="radiogroup" aria-label="ไอคอน" className="flex flex-wrap gap-2">
