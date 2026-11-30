@@ -185,8 +185,8 @@ export default function Wallets() {
   return (
     <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-6">
       <header className="flex items-center justify-between gap-2">
-        <h1 className="font-head text-[26px] font-bold lg:text-[28px]">กระเป๋าเงิน</h1>
-        <div className="flex items-center gap-2">
+        <h1 className="font-head text-[26px] font-bold whitespace-nowrap lg:text-[28px]">กระเป๋าเงิน</h1>
+        <div className="flex shrink-0 items-center gap-2">
           <Link
             to="/settings"
             aria-label="ตั้งค่า"
@@ -194,25 +194,29 @@ export default function Wallets() {
           >
             <SettingsIcon size={20} aria-hidden />
           </Link>
-          <IconButton label="เพิ่มกระเป๋า" onClick={() => openWallet()} className="h-11 w-11 lg:hidden">
-            <Plus size={22} aria-hidden />
-          </IconButton>
-          <Button variant="primary" className="hidden min-h-[44px] px-4 text-[15px] lg:inline-flex" onClick={() => openWallet()}>
-            <Plus size={18} aria-hidden /> เพิ่มกระเป๋า
-          </Button>
+          <span className="lg:hidden">
+            <IconButton label="เพิ่มกระเป๋า" onClick={() => openWallet()} className="h-11 w-11">
+              <Plus size={22} aria-hidden />
+            </IconButton>
+          </span>
+          <span className="hidden lg:inline-flex">
+            <Button variant="primary" className="min-h-[44px] px-4 text-[15px]" onClick={() => openWallet()}>
+              <Plus size={18} aria-hidden /> เพิ่มกระเป๋า
+            </Button>
+          </span>
         </div>
       </header>
 
-      <section className="hero-choco mt-4 flex flex-wrap items-center gap-3 rounded-[28px] p-5 text-white sm:flex-nowrap lg:p-6">
+      <section className="hero-choco mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[28px] p-5 text-white sm:flex-nowrap lg:p-6">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <p className="text-[14px] text-white/75 sm:text-[15px]">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
+              <p className="truncate text-[13px] whitespace-nowrap text-white/75 sm:text-[15px]">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
               <button
                 type="button"
                 onClick={togglePrivacy}
                 aria-label={hidden ? 'แสดงยอดเงิน' : 'ซ่อนยอดเงิน'}
                 title={hidden ? 'แสดงยอดเงิน' : 'ซ่อนยอดเงิน'}
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/12 text-white/85 transition hover:bg-white/20"
+                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/12 text-white/85 transition hover:bg-white/20"
               >
                 {hidden ? <EyeOff size={15} aria-hidden /> : <Eye size={15} aria-hidden />}
               </button>
@@ -222,12 +226,10 @@ export default function Wallets() {
           <button
             type="button"
             onClick={openTransfer}
-            className="flex min-h-[54px] shrink-0 cursor-pointer items-center gap-2 rounded-[18px] bg-gradient-to-b from-[#F8CF35] to-[#F1BC16] px-4 text-left font-head text-[15px] leading-tight font-semibold text-choco shadow-[0_8px_20px_rgba(245,197,24,0.3)] transition hover:brightness-105 active:scale-[0.98]"
+            className="flex min-h-[48px] shrink-0 cursor-pointer items-center gap-2 rounded-[18px] bg-gradient-to-b from-[#F8CF35] to-[#F1BC16] px-4 font-head text-[14px] font-semibold whitespace-nowrap text-choco shadow-[0_8px_20px_rgba(245,197,24,0.3)] transition hover:brightness-105 active:scale-[0.98] sm:min-h-[52px] sm:text-[15px]"
           >
-            <ArrowLeftRight size={20} aria-hidden />
-            โอนระหว่าง
-            <br />
-            กระเป๋า
+            <ArrowLeftRight size={18} aria-hidden />
+            โอนระหว่างกระเป๋า
           </button>
         </section>
 

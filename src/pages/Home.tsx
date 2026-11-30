@@ -261,13 +261,13 @@ export default function Home() {
         {streak > 0 && (
           <span
             title={`จดบัญชีต่อเนื่อง ${streak} วัน`}
-            className="inline-flex items-center gap-1 rounded-full border border-squirrel/40 bg-squirrel-soft px-3 py-1 font-head text-xs font-semibold text-rust shadow-[0_2px_10px_rgba(232,134,46,0.16)] sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-squirrel/40 bg-squirrel-soft px-3 py-1 font-head text-xs font-semibold whitespace-nowrap text-rust shadow-[0_2px_10px_rgba(232,134,46,0.16)] sm:text-sm"
           >
             <Flame size={15} className="fill-squirrel text-squirrel" aria-hidden />
             {streak} วัน
           </span>
         )}
-        <span className="hidden rounded-full border border-line/80 bg-card px-3.5 py-1.5 text-sm font-medium text-muted shadow-[0_2px_8px_rgba(74,37,17,0.04)] sm:inline-block">
+        <span className="hidden shrink-0 rounded-full border border-line/80 bg-card px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-muted shadow-[0_2px_8px_rgba(74,37,17,0.04)] sm:inline-block">
           {thaiDate(now)}
         </span>
         <IconButton

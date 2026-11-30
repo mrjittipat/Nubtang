@@ -165,7 +165,7 @@ export default function Settings() {
         <div className="lg:hidden">
           <BackButton to="/wallets" label="กลับหน้ากระเป๋าเงิน" />
         </div>
-        <h1 className="font-head text-[26px] font-bold lg:text-[28px]">ตั้งค่า</h1>
+        <h1 className="font-head text-[26px] font-bold whitespace-nowrap lg:text-[28px]">ตั้งค่า</h1>
       </header>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
@@ -252,12 +252,12 @@ export default function Settings() {
               </button>
             </div>
 
-            <div className="flex min-h-[64px] items-center gap-3.5 px-5 py-3">
+            <div className="flex min-h-[64px] flex-wrap items-center gap-3 px-5 py-3 sm:flex-nowrap">
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${pinEnabled ? 'bg-income-soft text-income' : 'bg-coin-soft text-choco'}`}>
                 {pinEnabled ? <ShieldCheck size={20} aria-hidden /> : <Lock size={20} aria-hidden />}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-head text-[16px] font-semibold">ล็อกแอปด้วยรหัส PIN</p>
+                <p className="font-head text-[16px] font-semibold whitespace-nowrap">ล็อกแอปด้วยรหัส PIN</p>
                 <p className="text-xs text-muted">{pinEnabled ? 'เปิดใช้งานอยู่ · ถามรหัส PIN เมื่อเปิดแอปใหม่' : 'ตั้งรหัสตัวเลข 4–6 หลักเพื่อความเป็นส่วนตัว'}</p>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
@@ -266,21 +266,21 @@ export default function Settings() {
                     <button
                       type="button"
                       onClick={lockNow}
-                      className="min-h-[38px] cursor-pointer rounded-xl bg-choco px-3 font-head text-xs font-semibold text-coin hover:brightness-110"
+                      className="min-h-[38px] cursor-pointer rounded-xl bg-choco px-3 font-head text-xs font-semibold whitespace-nowrap text-coin hover:brightness-110"
                     >
                       ล็อกทันที
                     </button>
                     <button
                       type="button"
                       onClick={openPinSet}
-                      className="min-h-[38px] cursor-pointer rounded-xl bg-sand px-3 font-head text-xs font-semibold text-choco hover:bg-[#EFE0C5]"
+                      className="min-h-[38px] cursor-pointer rounded-xl bg-sand px-3 font-head text-xs font-semibold whitespace-nowrap text-choco hover:bg-[#EFE0C5]"
                     >
                       เปลี่ยน
                     </button>
                     <button
                       type="button"
                       onClick={openPinRemove}
-                      className="min-h-[38px] cursor-pointer rounded-xl bg-expense-soft px-3 font-head text-xs font-semibold text-expense hover:brightness-95"
+                      className="min-h-[38px] cursor-pointer rounded-xl bg-expense-soft px-3 font-head text-xs font-semibold whitespace-nowrap text-expense hover:brightness-95"
                     >
                       ปิด
                     </button>
@@ -289,7 +289,7 @@ export default function Settings() {
                   <button
                     type="button"
                     onClick={openPinSet}
-                    className="min-h-[38px] cursor-pointer rounded-xl bg-choco px-3.5 font-head text-sm font-semibold text-coin hover:brightness-110"
+                    className="min-h-[38px] cursor-pointer rounded-xl bg-choco px-3.5 font-head text-sm font-semibold whitespace-nowrap text-coin hover:brightness-110"
                   >
                     ตั้ง PIN
                   </button>

@@ -59,43 +59,45 @@ export default function Summary() {
 
   return (
     <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-head text-[26px] font-bold lg:text-[28px]">สรุป</h1>
-        <div className="flex items-center gap-3">
-          <Segmented
-            className="hidden w-[240px] lg:flex"
-            label="ประเภท"
-            value={kind}
-            onChange={setKind}
-            options={[
-              { value: 'expense', label: 'รายจ่าย' },
-              { value: 'income', label: 'รายรับ' },
-            ]}
-          />
-          <div className="flex items-center rounded-2xl bg-card p-1">
-            <IconButton label="เดือนก่อน" className="h-11 w-11" onClick={() => setMonth((m) => addMonths(m, -1))}>
-              <ChevronLeft size={22} aria-hidden />
+      <header className="flex items-center justify-between gap-2">
+        <h1 className="font-head text-[26px] font-bold whitespace-nowrap lg:text-[28px]">สรุป</h1>
+        <div className="flex shrink-0 items-center gap-3">
+          <div className="hidden w-[240px] lg:block">
+            <Segmented
+              label="ประเภท"
+              value={kind}
+              onChange={setKind}
+              options={[
+                { value: 'expense', label: 'รายจ่าย' },
+                { value: 'income', label: 'รายรับ' },
+              ]}
+            />
+          </div>
+          <div className="flex items-center rounded-2xl border border-line/70 bg-card p-1 shadow-[0_2px_8px_rgba(74,37,17,0.04)]">
+            <IconButton label="เดือนก่อน" className="h-10 w-10 border-0 shadow-none" onClick={() => setMonth((m) => addMonths(m, -1))}>
+              <ChevronLeft size={20} aria-hidden />
             </IconButton>
-            <span className="min-w-[96px] text-center font-head text-[17px] font-semibold" aria-live="polite">
+            <span className="min-w-[88px] px-1 text-center font-head text-[15px] font-semibold whitespace-nowrap sm:min-w-[96px] sm:text-[17px]" aria-live="polite">
               {monthLabel(month)}
             </span>
-            <IconButton label="เดือนถัดไป" className="h-11 w-11 disabled:opacity-30" disabled={month >= thisMonth} onClick={() => setMonth((m) => addMonths(m, 1))}>
-              <ChevronRight size={22} aria-hidden />
+            <IconButton label="เดือนถัดไป" className="h-10 w-10 border-0 shadow-none disabled:opacity-30" disabled={month >= thisMonth} onClick={() => setMonth((m) => addMonths(m, 1))}>
+              <ChevronRight size={20} aria-hidden />
             </IconButton>
           </div>
         </div>
       </header>
 
-      <Segmented
-        className="mt-4 md:max-w-[420px] lg:hidden"
-        label="ประเภท"
-        value={kind}
-        onChange={setKind}
-        options={[
-          { value: 'expense', label: 'รายจ่าย' },
-          { value: 'income', label: 'รายรับ' },
-        ]}
-      />
+      <div className="mt-4 md:max-w-[420px] lg:hidden">
+        <Segmented
+          label="ประเภท"
+          value={kind}
+          onChange={setKind}
+          options={[
+            { value: 'expense', label: 'รายจ่าย' },
+            { value: 'income', label: 'รายรับ' },
+          ]}
+        />
+      </div>
 
       {raw && total === 0 ? (
         <Card className="mt-5">

@@ -599,9 +599,9 @@ export default function Budget() {
 
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
       <div>
-      <div className="mt-6 mb-3 flex items-baseline justify-between">
-        <h2 className="font-head text-[20px] font-semibold">ซองงบประมาณเดือนนี้</h2>
-        <span className="text-[15px] text-muted">เหลืออีก {daysLeft} วัน</span>
+      <div className="mt-6 mb-3 flex items-baseline justify-between gap-2">
+        <h2 className="font-head text-[19px] font-semibold whitespace-nowrap sm:text-[20px]">ซองงบประมาณเดือนนี้</h2>
+        <span className="shrink-0 text-[14px] whitespace-nowrap text-muted sm:text-[15px]">เหลืออีก {daysLeft} วัน</span>
       </div>
       <Card className="px-4 py-1">
         {usage.length === 0 && <p className="py-5 text-center text-muted">ยังไม่มีซองงบ ลองตั้งงบให้หมวดที่ใช้บ่อยดูนะ</p>}
@@ -637,9 +637,9 @@ export default function Budget() {
       </div>
 
       <div>
-      <div className="mt-6 mb-3 flex items-baseline justify-between">
-        <h2 className="font-head text-[20px] font-semibold">บิลที่ต้องจ่าย</h2>
-        <button type="button" onClick={() => setBillSheet(true)} className="min-h-[44px] font-head font-medium text-rust">
+      <div className="mt-6 mb-3 flex items-baseline justify-between gap-2">
+        <h2 className="font-head text-[19px] font-semibold whitespace-nowrap sm:text-[20px]">บิลที่ต้องจ่าย</h2>
+        <button type="button" onClick={() => setBillSheet(true)} className="min-h-[44px] shrink-0 font-head font-medium whitespace-nowrap text-rust">
           + เพิ่มบิล
         </button>
       </div>

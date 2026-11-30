@@ -22,7 +22,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-[18px] px-5 font-head text-[16px] font-semibold transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none ${BTN[variant]} ${className}`}
+      className={`inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-[18px] px-5 font-head text-[16px] font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none ${BTN[variant]} ${className}`}
       {...rest}
     >
       {children}
@@ -173,7 +173,7 @@ export function Segmented<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(o.value)}
-            className={`flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[14px] px-2 font-head text-[15px] font-medium transition-all ${
+            className={`flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[14px] px-2 font-head text-[14px] font-medium whitespace-nowrap transition-all sm:text-[15px] ${
               active ? 'bg-choco text-white shadow-[0_4px_12px_rgba(74,37,17,0.2)]' : 'text-choco/80 hover:text-choco'
             }`}
           >

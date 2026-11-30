@@ -158,8 +158,8 @@ export default function Installments() {
         </div>
         <Card className="mt-5 p-4 md:p-6 lg:mt-0">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-head text-[20px] font-semibold">คำนวณก่อนผ่อน</h2>
-            <span className="text-muted">
+            <h2 className="font-head text-[19px] font-semibold whitespace-nowrap sm:text-[20px]">คำนวณก่อนผ่อน</h2>
+            <span className="shrink-0 text-sm whitespace-nowrap text-muted sm:text-base">
               ราคา <b className="font-head text-choco">{fmt(priceSatang)}</b>
             </span>
           </div>
