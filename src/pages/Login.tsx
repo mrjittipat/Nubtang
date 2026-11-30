@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Fingerprint } from 'lucide-react'
 import { AuthError, useAuth } from '../auth/AuthContext'
 import { BackButton, Button, Field, Mascot, PasswordField } from '../components/ui'
 import { useToast } from '../components/Toast'
@@ -98,11 +97,7 @@ export default function Login() {
         <Button type="submit" disabled={busy} className="mt-0.5 min-h-[48px]">
           {busy ? 'กำลังเข้าสู่ระบบ…' : 'เข้าสู่ระบบ'}
         </Button>
-        <Button variant="outline" className="min-h-[46px] text-[15px]" onClick={() => toast.show('ยังไม่เปิดใช้ในเดโม')}>
-          <Fingerprint size={20} aria-hidden /> เข้าด้วยสแกนลายนิ้วมือ / ใบหน้า
-        </Button>
       </form>
-      <SocialButtons caption="หรือเข้าสู่ระบบด้วย" />
       <p className="mt-auto pt-3 text-center text-sm text-muted">
         ยังไม่มีบัญชี?{' '}
         <Link to="/register" className="inline-flex min-h-[44px] items-center font-head font-semibold text-rust">
