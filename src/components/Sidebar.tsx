@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router'
 import { ChartPie, CreditCard, House, PiggyBank, Plus, ScanLine, Settings, Wallet, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { SidebarBotanicalAccent } from './WoodlandDecor'
 
 const MAIN_ITEMS: { to: string; label: string; Icon: LucideIcon }[] = [
   { to: '/', label: 'หน้าหลัก', Icon: House },
@@ -22,8 +23,8 @@ function SidebarLink({ to, label, Icon }: { to: string; label: string; Icon: Luc
       className={({ isActive }) =>
         `group flex min-h-[42px] items-center gap-3 rounded-2xl px-3.5 font-head text-[15px] transition-all ${
           isActive
-            ? 'bg-gradient-to-r from-[#4A2511] to-[#5E3118] font-semibold text-white shadow-[0_6px_16px_rgba(74,37,17,0.18)]'
-            : 'text-choco/80 hover:bg-sand/70 hover:text-choco'
+            ? 'bg-gradient-to-r from-[#4A2511] via-[#532B14] to-[#2F623C] font-semibold text-white shadow-[0_6px_16px_rgba(47,98,60,0.22)]'
+            : 'text-choco/80 hover:bg-income-soft/55 hover:text-choco'
         }`
       }
     >
@@ -44,15 +45,16 @@ export default function Sidebar() {
   return (
     <aside
       aria-label="เมนูหลัก"
-      className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line/80 bg-card/90 px-4 py-5 text-choco backdrop-blur-md lg:flex"
+      className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-hidden border-r border-[#E6D5B8] bg-[#FFFDF8]/94 px-4 py-5 text-choco shadow-[4px_0_24px_rgba(74,37,17,0.04)] backdrop-blur-md lg:flex"
     >
-      <Link to="/" className="flex items-center gap-3 rounded-2xl px-2 py-1 transition hover:bg-sand/40">
-        <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-coin-soft ring-2 ring-coin/40">
+      <SidebarBotanicalAccent />
+      <Link to="/" className="relative z-10 flex items-center gap-3 rounded-2xl px-2 py-1 transition hover:bg-income-soft/45">
+        <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-coin-soft to-income-soft ring-2 ring-income/25">
           <img src="/nubtung-mark.png" alt="" className="h-10 w-10 rounded-full" />
         </span>
         <span>
           <span className="block font-head text-[21px] leading-none font-bold tracking-tight text-brand">Nubtung</span>
-          <span className="mt-0.5 block text-xs font-medium text-rust">นับตังค์ · ผู้ช่วยออมเงิน</span>
+          <span className="mt-0.5 block text-xs font-medium text-income">นับตังค์ · ป่าแห่งการออม</span>
         </span>
       </Link>
 

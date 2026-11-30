@@ -17,7 +17,7 @@ function Tab({ to, label, Icon }: { to: string; label: string; Icon: LucideIcon 
         <>
           <Icon size={23} strokeWidth={isActive ? 2.4 : 1.8} aria-hidden />
           <span>{label}</span>
-          {isActive && <span className="absolute bottom-1.5 h-1 w-4 rounded-full bg-squirrel" aria-hidden />}
+          {isActive && <span className="absolute bottom-1.5 h-1 w-5 rounded-full bg-gradient-to-r from-income to-squirrel" aria-hidden />}
         </>
       )}
     </NavLink>

@@ -3,6 +3,7 @@ import { Outlet } from 'react-router'
 import { HandCoins, ScanLine, Wallet } from 'lucide-react'
 import BottomNav from './BottomNav'
 import Sidebar from './Sidebar'
+import { WoodlandAuthBackdrop, WoodlandCanvasDecor } from './WoodlandDecor'
 
 /**
  * กรอบหน้าทั่วไป (ใช้กับหน้าโหลด)
@@ -24,9 +25,8 @@ export function AuthFrame({ children, aside = true }: { children: ReactNode; asi
     <div className={`min-h-dvh w-full overflow-x-clip bg-cream text-choco ${aside ? 'lg:grid lg:h-dvh lg:grid-cols-2 lg:overflow-hidden' : ''}`}>
       {aside && (
         <aside className="relative hidden flex-col items-center justify-center overflow-hidden border-r border-line/80 bg-app-canvas p-6 text-center lg:flex xl:p-10">
-          <div className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-coin/15 blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-squirrel/12 blur-3xl" aria-hidden />
-          <div className="relative flex flex-col items-center">
+          <WoodlandAuthBackdrop />
+          <div className="relative z-10 flex flex-col items-center">
             <img src="/nubtung-logo.png" alt="Nubtung นับตังค์" className="w-[clamp(160px,25dvh,290px)] drop-shadow-[0_14px_28px_rgba(74,37,17,0.12)]" />
             <p className="mt-[clamp(12px,2dvh,22px)] max-w-[420px] font-head text-[clamp(16px,2.2dvh,21px)] leading-relaxed font-medium text-choco/80">
               จดรายรับรายจ่ายง่าย ๆ แค่ 3 วินาที
@@ -53,8 +53,9 @@ export function AuthFrame({ children, aside = true }: { children: ReactNode; asi
           </div>
         </aside>
       )}
-      <div className="flex min-h-dvh flex-col md:items-center md:justify-center md:bg-sand/85 md:p-5 lg:h-dvh lg:min-h-0 lg:overflow-y-auto">
-        <div className="flex w-full flex-1 flex-col bg-cream md:max-w-[460px] md:flex-none md:rounded-[30px] md:border md:border-line/70 md:bg-card md:shadow-[0_24px_64px_rgba(74,37,17,0.12)]">
+      <div className="relative flex min-h-dvh flex-col md:items-center md:justify-center md:bg-app-canvas md:p-5 lg:h-dvh lg:min-h-0 lg:overflow-y-auto">
+        {!aside && <WoodlandAuthBackdrop />}
+        <div className="relative z-10 flex w-full flex-1 flex-col overflow-hidden bg-cream md:max-w-[460px] md:flex-none md:rounded-[30px] md:border md:border-[#E7D6BA] md:bg-card/95 md:shadow-[0_24px_64px_rgba(74,37,17,0.14)] md:backdrop-blur-sm">
           {children}
         </div>
       </div>
@@ -75,9 +76,10 @@ const Fallback = (
  */
 export default function AppShell({ tabs = true, dark = false }: { tabs?: boolean; dark?: boolean }) {
   return (
-    <div className={`min-h-dvh w-full overflow-x-clip ${dark ? 'bg-night text-white' : 'bg-app-canvas text-choco'}`}>
+    <div className={`relative min-h-dvh w-full overflow-x-clip ${dark ? 'bg-night text-white' : 'bg-app-canvas text-choco'}`}>
+      {!dark && <WoodlandCanvasDecor />}
       <Sidebar />
-      <div className="flex min-h-dvh min-w-0 flex-col lg:pl-64">
+      <div className="relative z-10 flex min-h-dvh min-w-0 flex-col lg:pl-64">
         <main className={`min-w-0 flex-1 ${tabs ? 'pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-10' : ''}`}>
           <Suspense fallback={Fallback}>
             <Outlet />

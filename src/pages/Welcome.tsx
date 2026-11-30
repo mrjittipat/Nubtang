@@ -2,6 +2,7 @@ import { useRef, useState, type PointerEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ChevronsUp, Sparkles } from 'lucide-react'
 import { Mascot } from '../components/ui'
+import { WoodlandAuthBackdrop } from '../components/WoodlandDecor'
 import { triggerCoinBurst } from '../lib/celebrate'
 
 const DEFAULT_TARGET_DIST = 198
@@ -79,8 +80,9 @@ export default function Welcome() {
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center px-6 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(20px+env(safe-area-inset-bottom))] md:px-10 md:py-7">
-      <div className="flex w-full flex-1 flex-col items-center justify-center text-center select-none">
+    <div className="relative flex flex-1 flex-col items-center overflow-hidden px-6 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(20px+env(safe-area-inset-bottom))] md:px-10 md:py-7">
+      <WoodlandAuthBackdrop compact />
+      <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-center text-center select-none">
         {/* ช่องรับเหรียญด้านบน (เป้าที่เหรียญจะขึ้นไปลงตรงกลางพอดี) */}
         <div className="relative flex items-center justify-center">
           {locked && (

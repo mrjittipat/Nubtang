@@ -284,7 +284,13 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-[24px] border border-line/75 bg-card shadow-[0_4px_24px_rgba(74,37,17,0.05)] ${className}`}>{children}</div>
+  return (
+    <div
+      className={`rounded-[24px] border border-[#E7D6BA]/85 bg-card/95 shadow-[0_6px_24px_rgba(74,37,17,0.06),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-[2px] ${className}`}
+    >
+      {children}
+    </div>
+  )
 }
 
 /** select ที่หน้าตาเข้าธีม */
