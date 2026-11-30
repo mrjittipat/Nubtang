@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type DragEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type DragEvent, type TouchEvent } from 'react'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowDownToLine, CalendarDays, GripVertical, Plus, PiggyBank as PiggyIcon } from 'lucide-react'
@@ -47,6 +47,7 @@ function GoalCard({
   const done = hasTarget && goal.saved >= goal.target
   return (
     <div
+      data-goal-id={goal.id}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
@@ -136,10 +137,62 @@ export default function Budget() {
   const balances = useMemo(() => walletBalances(wallets, txs), [wallets, txs])
   const daysLeft = daysInMonth(month) - new Date(now).getDate() + 1
 
-  // ---- ลากวางจากกระเป๋าเข้ากระปุก ----
+  // ---- ลากวางจากกระเป๋าเข้ากระปุก (รองรับทั้งเมาส์บนคอมและสัมผัสมือถือ) ----
   const [draggingWalletId, setDraggingWalletId] = useState<number | null>(null)
   const [dropGoalId, setDropGoalId] = useState<number | null>(null)
+  const [touchPos, setTouchPos] = useState<{ x: number; y: number } | null>(null)
+  const touchStartRef = useRef<{ walletId: number; x: number; y: number; active: boolean } | null>(null)
   const draggingWallet = wallets.find((w) => w.id === draggingWalletId)
+
+  function goalIdAtPoint(x: number, y: number): number | null {
+    const els = document.elementsFromPoint(x, y)
+    for (const el of els) {
+      const target = (el as HTMLElement).closest?.('[data-goal-id]') as HTMLElement | null
+      if (target?.dataset.goalId) return Number(target.dataset.goalId)
+    }
+    return null
+  }
+
+  function onWalletTouchStart(e: TouchEvent<HTMLDivElement>, walletId: number) {
+    const t = e.touches[0]
+    if (!t) return
+    touchStartRef.current = { walletId, x: t.clientX, y: t.clientY, active: false }
+  }
+
+  function onWalletTouchMove(e: TouchEvent<HTMLDivElement>) {
+    const s = touchStartRef.current
+    const t = e.touches[0]
+    if (!s || !t) return
+    if (!s.active) {
+      if (Math.hypot(t.clientX - s.x, t.clientY - s.y) < 8) return
+      s.active = true
+      setDraggingWalletId(s.walletId)
+    }
+    setTouchPos({ x: t.clientX, y: t.clientY })
+    setDropGoalId(goalIdAtPoint(t.clientX, t.clientY))
+  }
+
+  function onWalletTouchEnd(e: TouchEvent<HTMLDivElement>) {
+    const s = touchStartRef.current
+    touchStartRef.current = null
+    if (!s?.active) return
+    const t = e.changedTouches[0]
+    const targetGoalId = t ? goalIdAtPoint(t.clientX, t.clientY) : dropGoalId
+    setDraggingWalletId(null)
+    setDropGoalId(null)
+    setTouchPos(null)
+    if (targetGoalId != null) {
+      const g = goals?.find((x) => x.id === targetGoalId)
+      if (g) openDeposit(g, s.walletId)
+    }
+  }
+
+  function onWalletTouchCancel() {
+    touchStartRef.current = null
+    setDraggingWalletId(null)
+    setDropGoalId(null)
+    setTouchPos(null)
+  }
 
   // ---- กระปุก ----
   const [goalSheet, setGoalSheet] = useState(false)
@@ -360,30 +413,34 @@ export default function Budget() {
                     setDraggingWalletId(null)
                     setDropGoalId(null)
                   }}
-                  className={`flex items-center gap-2.5 rounded-[20px] border bg-card p-3 transition select-none ${
+                  onTouchStart={(e) => hasMoney && onWalletTouchStart(e, w.id!)}
+                  onTouchMove={hasMoney ? onWalletTouchMove : undefined}
+                  onTouchEnd={hasMoney ? onWalletTouchEnd : undefined}
+                  onTouchCancel={hasMoney ? onWalletTouchCancel : undefined}
+                  className={`flex items-center gap-2 rounded-[20px] border bg-card p-2.5 transition select-none sm:gap-2.5 sm:p-3 ${
                     hasMoney
-                      ? 'cursor-grab border-line hover:border-squirrel hover:shadow-sm active:cursor-grabbing'
+                      ? 'cursor-grab touch-none border-line hover:border-squirrel hover:shadow-sm active:cursor-grabbing'
                       : 'border-transparent opacity-65'
                   } ${isDragging ? 'scale-[0.97] opacity-50' : ''}`}
                   title={hasMoney ? `ลาก ${w.name} ไปวางบนกระปุกเพื่อย้ายเงิน` : 'กระเป๋านี้ไม่มีเงินให้ย้ายเข้ากระปุก'}
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: st.bg, color: st.fg }}>
-                    <Icon name={st.icon} size={20} />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10" style={{ background: st.bg, color: st.fg }}>
+                    <Icon name={st.icon} size={19} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-between gap-1">
                       <span className="truncate text-sm font-medium">{w.name}</span>
+                      {hasMoney && <GripVertical size={14} className="shrink-0 text-muted/60" aria-hidden />}
                     </div>
-                    <p className={`truncate font-head text-[17px] leading-tight font-bold tabular ${bal < 0 ? 'text-expense' : ''}`}>{fmt(bal)}</p>
+                    <p className={`truncate font-head text-[16px] leading-tight font-bold tabular sm:text-[17px] ${bal < 0 ? 'text-expense' : ''}`}>{fmt(bal)}</p>
                     <span
-                      className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                      className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] leading-none font-medium whitespace-nowrap ${
                         hasMoney ? 'bg-income-soft text-income' : 'bg-sand text-muted'
                       }`}
                     >
                       {hasMoney ? 'มีเงิน · ลากได้' : w.type === 'credit' ? 'บัตรเครดิต' : 'ไม่มีเงิน'}
                     </span>
                   </div>
-                  {hasMoney && <GripVertical size={16} className="shrink-0 text-muted/60" aria-hidden />}
                 </div>
               )
             })}
@@ -645,6 +702,26 @@ export default function Budget() {
           </Button>
         </div>
       </Sheet>
+
+      {/* การ์ดลอยตามนิ้วขณะลากบนมือถือ */}
+      {touchPos && draggingWallet && (
+        <div
+          aria-hidden
+          style={{ left: touchPos.x, top: touchPos.y }}
+          className="pointer-events-none fixed z-50 flex -translate-x-1/2 -translate-y-1/2 rotate-2 items-center gap-2 rounded-2xl border-2 border-squirrel bg-card px-3.5 py-2 shadow-[0_16px_36px_rgba(74,37,17,0.25)]"
+        >
+          <span
+            className="flex h-8 w-8 items-center justify-center rounded-xl"
+            style={{ background: WALLET_STYLE[draggingWallet.type].bg, color: WALLET_STYLE[draggingWallet.type].fg }}
+          >
+            <Icon name={WALLET_STYLE[draggingWallet.type].icon} size={17} />
+          </span>
+          <span>
+            <span className="block text-xs font-medium text-muted">{draggingWallet.name}</span>
+            <span className="block font-head text-sm leading-tight font-bold tabular">{fmt(balances.get(draggingWallet.id!) ?? 0)}</span>
+          </span>
+        </div>
+      )}
     </Page>
   )
 }
