@@ -162,9 +162,9 @@ export default function Home() {
   }, [txs, showAll])
 
   return (
-    <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-8">
-      <div className="lg:grid lg:grid-cols-[minmax(320px,5fr)_minmax(0,6fr)] lg:items-start lg:gap-6 xl:gap-8">
-      <div className="lg:sticky lg:top-8">
+    <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-6">
+      <div className="lg:grid lg:grid-cols-[minmax(340px,5fr)_minmax(0,6fr)] lg:items-start lg:gap-6 xl:gap-8">
+      <div className="lg:sticky lg:top-6">
       <header className="flex items-center gap-3">
         <Mascot size={56} />
         <div className="min-w-0 flex-1">
@@ -263,7 +263,7 @@ export default function Home() {
 
       <section className="mt-5 lg:mt-0 lg:rounded-[24px] lg:bg-card lg:p-5" aria-label="รายการล่าสุด">
         {txsRaw && txs.length === 0 && (
-          <EmptyState title="ยังไม่มีรายการเลย" text={'ลองพิมพ์ "ข้าวมันไก่ 50" ในช่องด้านบน หรือกดปุ่ม + ด้านล่าง'} />
+          <EmptyState title="ยังไม่มีรายการเลย" text={'ลองพิมพ์ "ข้าวมันไก่ 50" ในช่องจดด่วน หรือกดปุ่ม + เพิ่มรายการ'} />
         )}
         {groups.map((g, i) => (
           <div key={g.key} className="mb-2">

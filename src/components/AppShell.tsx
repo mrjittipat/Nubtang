@@ -70,8 +70,8 @@ export default function AppShell({ tabs = true, dark = false }: { tabs?: boolean
   return (
     <div className={`min-h-dvh w-full overflow-x-clip ${dark ? 'bg-night text-white' : 'bg-cream text-choco'}`}>
       <Sidebar />
-      <div className="flex min-h-dvh min-w-0 flex-col lg:pl-64">
-        <main className={`min-w-0 flex-1 ${tabs ? 'pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-10' : ''}`}>
+      <div className="flex min-h-dvh min-w-0 flex-col lg:pl-60">
+        <main className={`min-w-0 flex-1 ${tabs ? 'pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-8' : ''}`}>
           <Suspense fallback={Fallback}>
             <Outlet />
           </Suspense>
@@ -84,6 +84,6 @@ export default function AppShell({ tabs = true, dark = false }: { tabs?: boolean
 
 /** กล่องเนื้อหากลางจอ ใช้ในทุกหน้า */
 export function Page({ children, className = '', width = 'wide' }: { children: ReactNode; className?: string; width?: 'wide' | 'narrow' | 'medium' }) {
-  const max = width === 'narrow' ? 'max-w-[520px]' : width === 'medium' ? 'max-w-[860px]' : 'max-w-[1180px]'
+  const max = width === 'narrow' ? 'max-w-[520px]' : width === 'medium' ? 'max-w-[920px]' : 'max-w-[1280px]'
   return <div className={`mx-auto w-full ${max} px-4 md:px-6 lg:px-8 ${className}`}>{children}</div>
 }

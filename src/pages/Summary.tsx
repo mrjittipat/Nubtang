@@ -46,24 +46,36 @@ export default function Summary() {
   const catTxs = openCat == null ? [] : txs.filter((t) => t.kind === kind && (t.categoryId ?? 0) === openCat && inMonth(t, month))
 
   return (
-    <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-8">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="font-head text-[30px] font-bold">สรุป</h1>
-        <div className="flex items-center rounded-2xl bg-card p-1">
-          <IconButton label="เดือนก่อน" className="h-11 w-11" onClick={() => setMonth((m) => addMonths(m, -1))}>
-            <ChevronLeft size={22} aria-hidden />
-          </IconButton>
-          <span className="min-w-[96px] text-center font-head text-[17px] font-semibold" aria-live="polite">
-            {monthLabel(month)}
-          </span>
-          <IconButton label="เดือนถัดไป" className="h-11 w-11 disabled:opacity-30" disabled={month >= thisMonth} onClick={() => setMonth((m) => addMonths(m, 1))}>
-            <ChevronRight size={22} aria-hidden />
-          </IconButton>
+    <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-head text-[26px] font-bold lg:text-[28px]">สรุป</h1>
+        <div className="flex items-center gap-3">
+          <Segmented
+            className="hidden w-[240px] lg:flex"
+            label="ประเภท"
+            value={kind}
+            onChange={setKind}
+            options={[
+              { value: 'expense', label: 'รายจ่าย' },
+              { value: 'income', label: 'รายรับ' },
+            ]}
+          />
+          <div className="flex items-center rounded-2xl bg-card p-1">
+            <IconButton label="เดือนก่อน" className="h-11 w-11" onClick={() => setMonth((m) => addMonths(m, -1))}>
+              <ChevronLeft size={22} aria-hidden />
+            </IconButton>
+            <span className="min-w-[96px] text-center font-head text-[17px] font-semibold" aria-live="polite">
+              {monthLabel(month)}
+            </span>
+            <IconButton label="เดือนถัดไป" className="h-11 w-11 disabled:opacity-30" disabled={month >= thisMonth} onClick={() => setMonth((m) => addMonths(m, 1))}>
+              <ChevronRight size={22} aria-hidden />
+            </IconButton>
+          </div>
         </div>
       </header>
 
       <Segmented
-        className="mt-4 md:max-w-[420px]"
+        className="mt-4 md:max-w-[420px] lg:hidden"
         label="ประเภท"
         value={kind}
         onChange={setKind}
@@ -74,10 +86,12 @@ export default function Summary() {
       />
 
       {raw && total === 0 ? (
-        <EmptyState title={`ยังไม่มี${kind === 'expense' ? 'รายจ่าย' : 'รายรับ'}ใน${monthLabel(month)}`} text="จดรายการแรกแล้วกลับมาดูสรุปสวย ๆ ได้ที่นี่" />
+        <Card className="mt-4">
+          <EmptyState title={`ยังไม่มี${kind === 'expense' ? 'รายจ่าย' : 'รายรับ'}ใน${monthLabel(month)}`} text="จดรายการแรกแล้วกลับมาดูสรุปสวย ๆ ได้ที่นี่" />
+        </Card>
       ) : (
-        <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
-          <Card className="p-5 md:p-8">
+        <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:gap-8">
+          <Card className="p-5 md:p-6">
             <Donut data={chart} centerLabel={kind === 'expense' ? 'ใช้ไปทั้งหมด' : 'รับทั้งหมด'} centerValue={fmt(total)} />
             {prevTotal > 0 && diff !== 0 && (
               <div className={`mt-5 flex items-center gap-3 rounded-[18px] p-3 ${(kind === 'expense') === diff > 0 ? 'bg-income-soft' : 'bg-squirrel-soft'}`}>

@@ -106,63 +106,79 @@ export default function Scan() {
           : 'วางสลิปให้อยู่ในกรอบ'
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col">
-      <header className="flex items-center justify-between px-4 pt-[calc(12px+env(safe-area-inset-top))]">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col lg:max-w-[880px] lg:justify-center lg:px-8 lg:py-8">
+      <header className="flex items-center justify-between px-4 pt-[calc(12px+env(safe-area-inset-top))] lg:hidden">
         <BackButton icon="close" label="ปิดหน้าสแกน" />
         <h1 className="font-head text-xl font-semibold text-white">สแกนสลิป</h1>
         <div className="w-12" />
       </header>
 
-      <div className="flex flex-1 flex-col items-center justify-center px-6 py-4 sm:px-8 sm:py-6">
-        <div className="relative aspect-[3/4] max-h-[46dvh] w-full max-w-[300px] lg:max-h-[52dvh] lg:max-w-[340px]">
-          <Corners />
-          <div className="absolute inset-4 flex items-center justify-center overflow-hidden rounded-xl">
-            {preview ? (
-              <img src={preview} alt="รูปสลิปที่เลือก" className="max-h-full max-w-full rounded-lg object-contain" />
-            ) : (
-              <p className="px-4 text-center text-[15px] text-white/70">ถ่ายรูปหรือเลือกรูปสลิปโอนเงิน น้องกระรอกจะอ่านยอดให้</p>
-            )}
-          </div>
-          <span
-            role="status"
-            className={`absolute -bottom-4 left-1/2 -translate-x-1/2 rounded-full px-4 py-1.5 font-head text-[14px] font-semibold whitespace-nowrap ${
-              phase === 'error' ? 'bg-expense text-white' : 'bg-coin text-choco'
-            }`}
-          >
-            {badge}
-          </span>
-        </div>
-        {phase === 'reading' && (
-          <div className="mt-8 h-2 w-full max-w-[300px] overflow-hidden rounded-full bg-white/15" aria-hidden>
-            <div className="h-full rounded-full bg-coin transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
-          </div>
-        )}
-        {phase === 'error' && <p className="mt-8 max-w-[300px] text-center text-[15px] text-white/85">{error}</p>}
-      </div>
-
-      <div className="rounded-t-[28px] bg-cream px-4 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-choco md:mb-8 md:rounded-[28px] md:px-6 md:pb-6">
-        <div className="grid grid-cols-3 gap-1 rounded-[18px] bg-sand p-1">
-          <button
-            type="button"
-            onClick={() => cameraRef.current?.click()}
-            className="flex min-h-[52px] flex-col items-center justify-center rounded-[14px] bg-choco font-head text-[15px] font-medium text-white"
-          >
-            <Camera size={18} aria-hidden /> ถ่ายรูป
-          </button>
-          <button type="button" onClick={() => pickRef.current?.click()} className="flex min-h-[52px] flex-col items-center justify-center rounded-[14px] font-head text-[15px] font-medium">
-            <ImageIcon size={18} aria-hidden /> เลือก 1 รูป
-          </button>
-          <Link to="/scan/multi" className="flex min-h-[52px] flex-col items-center justify-center rounded-[14px] font-head text-[15px] font-medium">
-            <span className="flex items-center gap-1">
-              <Images size={18} aria-hidden />
-              <span className="rounded-full bg-coin px-1.5 text-[11px]">ใหม่</span>
+      <div className="flex flex-1 flex-col lg:grid lg:flex-none lg:grid-cols-2 lg:items-center lg:gap-10">
+        <div className="flex flex-1 flex-col items-center justify-center px-6 py-4 sm:px-8 sm:py-6 lg:p-0">
+          <div className="relative aspect-[3/4] max-h-[46dvh] w-full max-w-[300px] lg:max-h-[58dvh] lg:max-w-[320px]">
+            <Corners />
+            <div className="absolute inset-4 flex items-center justify-center overflow-hidden rounded-xl">
+              {preview ? (
+                <img src={preview} alt="รูปสลิปที่เลือก" className="max-h-full max-w-full rounded-lg object-contain" />
+              ) : (
+                <p className="px-4 text-center text-[15px] text-white/70">ถ่ายรูปหรือเลือกรูปสลิปโอนเงิน น้องกระรอกจะอ่านยอดให้</p>
+              )}
+            </div>
+            <span
+              role="status"
+              className={`absolute -bottom-4 left-1/2 -translate-x-1/2 rounded-full px-4 py-1.5 font-head text-[14px] font-semibold whitespace-nowrap ${
+                phase === 'error' ? 'bg-expense text-white' : 'bg-coin text-choco'
+              }`}
+            >
+              {badge}
             </span>
-            หลายใบ
-          </Link>
+          </div>
+          {phase === 'reading' && (
+            <div className="mt-8 h-2 w-full max-w-[300px] overflow-hidden rounded-full bg-white/15" aria-hidden>
+              <div className="h-full rounded-full bg-coin transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+            </div>
+          )}
+          {phase === 'error' && <p className="mt-8 max-w-[300px] text-center text-[15px] text-white/85">{error}</p>}
         </div>
-        <p className="mt-3 text-center text-[13px] text-muted">อ่านรูปบนเครื่องคุณ ไม่มีการอัปโหลด</p>
-        <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFile} aria-label="ถ่ายรูปสลิป" />
-        <input ref={pickRef} type="file" accept="image/*" className="hidden" onChange={onFile} aria-label="เลือกรูปสลิป" />
+
+        <div className="rounded-t-[28px] bg-cream px-4 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-choco md:mb-8 md:rounded-[28px] md:px-6 md:pb-6 lg:mb-0 lg:p-7">
+          <div className="mb-5 hidden lg:block">
+            <h1 className="font-head text-[26px] font-bold text-brand">สแกนสลิป</h1>
+            <p className="mt-1 text-sm text-muted">เลือกรูปสลิปโอนเงิน 1 รูป หรือหลายรูปพร้อมกัน น้องกระรอกจะอ่านยอดและหมวดหมู่ให้อัตโนมัติ</p>
+          </div>
+          <div className="grid grid-cols-3 gap-1 rounded-[18px] bg-sand p-1 lg:grid-cols-1 lg:gap-2 lg:bg-transparent lg:p-0">
+            <button
+              type="button"
+              onClick={() => cameraRef.current?.click()}
+              className="flex min-h-[52px] flex-col items-center justify-center rounded-[14px] bg-choco font-head text-[15px] font-medium text-white transition hover:brightness-110 lg:flex-row lg:gap-2.5 lg:rounded-2xl lg:text-[16px]"
+            >
+              <Camera size={18} aria-hidden /> ถ่ายรูป
+            </button>
+            <button
+              type="button"
+              onClick={() => pickRef.current?.click()}
+              className="flex min-h-[52px] flex-col items-center justify-center rounded-[14px] font-head text-[15px] font-medium transition lg:flex-row lg:gap-2.5 lg:rounded-2xl lg:bg-squirrel lg:font-semibold lg:text-choco lg:hover:brightness-95 lg:text-[16px]"
+            >
+              <ImageIcon size={18} aria-hidden /> เลือก 1 รูป
+            </button>
+            <Link
+              to="/scan/multi"
+              className="flex min-h-[52px] flex-col items-center justify-center rounded-[14px] font-head text-[15px] font-medium transition lg:flex-row lg:gap-2.5 lg:rounded-2xl lg:border lg:border-line lg:bg-card lg:hover:bg-sand/50 lg:text-[16px]"
+            >
+              <span className="flex items-center gap-1">
+                <Images size={18} aria-hidden />
+                <span className="rounded-full bg-coin px-1.5 text-[11px] lg:hidden">ใหม่</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                หลายใบ
+                <span className="hidden rounded-full bg-coin px-2 py-0.5 text-[11px] lg:inline">ใหม่</span>
+              </span>
+            </Link>
+          </div>
+          <p className="mt-3 text-center text-[13px] text-muted lg:mt-4">อ่านรูปบนเครื่องคุณ ไม่มีการอัปโหลด</p>
+          <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFile} aria-label="ถ่ายรูปสลิป" />
+          <input ref={pickRef} type="file" accept="image/*" className="hidden" onChange={onFile} aria-label="เลือกรูปสลิป" />
+        </div>
       </div>
 
       <Sheet open={phase === 'done' && draft != null} onClose={reset} title={scan?.isSlip ? 'อ่านสลิปได้แล้ว' : 'ตรวจข้อมูลก่อนบันทึก'}>

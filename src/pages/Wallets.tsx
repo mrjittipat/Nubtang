@@ -1,21 +1,17 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeftRight, ChevronRight, Download, LogOut, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeftRight, ChevronRight, Pencil, Plus, Settings as SettingsIcon } from 'lucide-react'
 import { db } from '../db/db'
-import { useAuth, useUserId } from '../auth/AuthContext'
+import { useUserId } from '../auth/AuthContext'
 import { useCategoryMap, useTransactions, useWalletMap, useWallets } from '../db/hooks'
 import { netWorth, walletBalances } from '../db/calc'
 import { WALLET_STYLE } from '../db/defaults'
 import { useTxActions } from '../db/useTxActions'
-import { clearUserData } from '../db/repo'
-import { ensureUserDefaults } from '../db/seed'
 import { fmt, parseBaht, satangToBahtString } from '../lib/money'
-import { dayKey } from '../lib/date'
-import { toCsv, downloadText } from '../lib/csv'
 import { Icon } from '../components/Icon'
 import { MoneyInput } from '../components/MoneyInput'
-import { BackButton, Button, Card, EmptyState, Field, IconButton, Mascot, ProgressBar, SelectField, Sheet, TopBar } from '../components/ui'
+import { Button, Card, EmptyState, Field, IconButton, ProgressBar, SelectField, Sheet } from '../components/ui'
 import { TxRow } from '../components/TxRow'
 import { useToast } from '../components/Toast'
 import type { Wallet, WalletType } from '../db/types'
@@ -25,8 +21,6 @@ const TYPES: WalletType[] = ['cash', 'bank', 'ewallet', 'credit']
 
 export default function Wallets() {
   const uid = useUserId()
-  const { user, logout } = useAuth()
-  const nav = useNavigate()
   const toast = useToast()
   const wallets = useWallets()
   const walletMap = useWalletMap()
@@ -130,37 +124,28 @@ export default function Wallets() {
   }
   const wTxCount = wEdit?.id ? txs.filter((t) => t.walletId === wEdit.id || t.toWalletId === wEdit.id).length : 0
 
-  // ---- ตั้งค่า ----
-  const [clearOpen, setClearOpen] = useState(false)
-  function exportCsv() {
-    if (!txs.length) {
-      toast.show('ยังไม่มีรายการให้ส่งออก')
-      return
-    }
-    downloadText(`nubtung-${dayKey(Date.now())}.csv`, toCsv(txs, catMap, walletMap))
-    toast.show(`ส่งออก ${txs.length} รายการแล้ว`)
-  }
-  async function clearAll() {
-    await clearUserData(uid)
-    await ensureUserDefaults(uid)
-    setClearOpen(false)
-    setSelected(null)
-    toast.show('ล้างข้อมูลเรียบร้อย เริ่มนับใหม่ได้เลย')
-  }
-
   return (
-    <div>
-      <TopBar
-        title="กระเป๋าเงิน"
-        left={<BackButton to="/" label="กลับหน้าหลัก" />}
-        right={
-          <IconButton label="เพิ่มกระเป๋า" onClick={() => openWallet()}>
+    <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-6">
+      <header className="flex items-center justify-between gap-2">
+        <h1 className="font-head text-[26px] font-bold lg:text-[28px]">กระเป๋าเงิน</h1>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/settings"
+            aria-label="ตั้งค่า"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-card text-choco transition active:scale-95 lg:hidden"
+          >
+            <SettingsIcon size={20} aria-hidden />
+          </Link>
+          <IconButton label="เพิ่มกระเป๋า" onClick={() => openWallet()} className="h-11 w-11 lg:hidden">
             <Plus size={22} aria-hidden />
           </IconButton>
-        }
-      />
-      <Page>
-        <section className="flex flex-wrap items-center gap-3 rounded-[26px] bg-choco p-5 text-white sm:flex-nowrap md:p-6">
+          <Button variant="outline" className="hidden min-h-[44px] border-0 px-4 text-[15px] lg:inline-flex" onClick={() => openWallet()}>
+            <Plus size={18} aria-hidden /> เพิ่มกระเป๋า
+          </Button>
+        </div>
+      </header>
+
+      <section className="mt-4 flex flex-wrap items-center gap-3 rounded-[26px] bg-choco p-5 text-white sm:flex-nowrap lg:p-5">
           <div className="min-w-0 flex-1">
             <p className="text-[14px] text-white/80 sm:text-[15px]">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
             <p className="mt-1 truncate font-head text-[clamp(26px,7.5vw,34px)] leading-tight font-bold tabular">{fmt(net)}</p>
@@ -223,19 +208,23 @@ export default function Wallets() {
           </div>
         )}
 
-        <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-8">
-        <div>
         {sel && (
-          <>
-            <div className="mt-6 mb-2 flex items-center justify-between gap-2">
-              <h2 className="truncate font-head text-[19px] font-semibold">รายการล่าสุด · {sel.name}</h2>
-              <button type="button" onClick={() => openWallet(sel)} className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-[15px] text-muted">
+          <section className="mt-6 pb-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="truncate font-head text-[19px] font-semibold">รายการล่าสุด · {sel.name}</h2>
+                <p className="text-sm text-muted">แตะกระเป๋าด้านบนเพื่อสลับ</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openWallet(sel)}
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl px-3 text-[15px] text-muted transition hover:bg-sand/60 hover:text-choco"
+              >
                 <Pencil size={16} aria-hidden /> แก้ไขกระเป๋า
               </button>
             </div>
-            <p className="-mt-1 mb-2 text-sm text-muted">แตะกระเป๋าด้านบนเพื่อสลับ</p>
             <Card className="px-4 py-1">
-              {selTxs.length === 0 && <p className="py-5 text-center text-muted">ยังไม่มีรายการในกระเป๋านี้</p>}
+              {selTxs.length === 0 && <p className="py-6 text-center text-muted">ยังไม่มีรายการในกระเป๋านี้</p>}
               {selTxs.map((t) => (
                 <div key={t.id} className="border-b border-line last:border-0">
                   <TxRow
@@ -251,40 +240,8 @@ export default function Wallets() {
                 </div>
               ))}
             </Card>
-          </>
+          </section>
         )}
-        </div>
-
-        <div>
-        <h2 className="mt-8 mb-2 font-head text-[19px] font-semibold lg:mt-6">ตั้งค่า</h2>
-        <Card className="mb-6 overflow-hidden">
-          <div className="flex items-center gap-3 border-b border-line p-4">
-            <Mascot size={48} />
-            <div className="min-w-0">
-              <p className="truncate font-head text-[17px] font-semibold">{user?.nickname}</p>
-              <p className="truncate text-sm text-muted">{user?.email}</p>
-            </div>
-          </div>
-          <button type="button" onClick={exportCsv} className="flex min-h-[56px] w-full items-center gap-3 border-b border-line px-4 text-left">
-            <Download size={20} aria-hidden className="text-income" /> <span className="flex-1">ส่งออกเป็นไฟล์ CSV</span>
-          </button>
-          <button type="button" onClick={() => setClearOpen(true)} className="flex min-h-[56px] w-full items-center gap-3 border-b border-line px-4 text-left">
-            <Trash2 size={20} aria-hidden className="text-expense" /> <span className="flex-1">ล้างข้อมูลทั้งหมด</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              logout()
-              nav('/welcome', { replace: true })
-            }}
-            className="flex min-h-[56px] w-full items-center gap-3 px-4 text-left"
-          >
-            <LogOut size={20} aria-hidden className="text-muted" /> <span className="flex-1">ออกจากระบบ</span>
-          </button>
-        </Card>
-        </div>
-        </div>
-      </Page>
 
       {/* ชีตโอน */}
       <Sheet open={transferOpen} onClose={() => setTransferOpen(false)} title="โอนระหว่างกระเป๋า">
@@ -371,21 +328,6 @@ export default function Wallets() {
           </div>
         )}
       </Sheet>
-
-      {/* ชีตล้างข้อมูล */}
-      <Sheet open={clearOpen} onClose={() => setClearOpen(false)} title="ล้างข้อมูลทั้งหมด?">
-        <p className="text-[15px] text-muted">
-          รายการ กระเป๋า งบ กระปุก และรายการผ่อนทั้งหมดของบัญชีนี้จะถูกลบออกจากเครื่อง ย้อนกลับไม่ได้ (บัญชีผู้ใช้ยังอยู่) แนะนำให้ส่งออก CSV เก็บไว้ก่อน
-        </p>
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <Button variant="secondary" onClick={() => setClearOpen(false)}>
-            ยกเลิก
-          </Button>
-          <Button variant="danger" onClick={clearAll}>
-            ล้างข้อมูล
-          </Button>
-        </div>
-      </Sheet>
-    </div>
+    </Page>
   )
 }

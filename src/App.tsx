@@ -15,6 +15,7 @@ const Wallets = lazy(() => import('./pages/Wallets'))
 const Installments = lazy(() => import('./pages/Installments'))
 const Scan = lazy(() => import('./pages/Scan'))
 const ScanMulti = lazy(() => import('./pages/ScanMulti'))
+const Settings = lazy(() => import('./pages/Settings'))
 
 function Loading() {
   return (
@@ -59,6 +60,7 @@ export default function App() {
               <Route path="/summary" element={<Summary />} />
               <Route path="/budget" element={<Budget />} />
               <Route path="/wallets" element={<Wallets />} />
+              <Route path="/settings" element={<Settings />} />
             </Route>
             <Route element={<RequireAuth><AppShell tabs={false} /></RequireAuth>}>
               <Route path="/add" element={<Add />} />

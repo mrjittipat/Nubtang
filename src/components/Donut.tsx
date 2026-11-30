@@ -18,7 +18,7 @@ export function Donut({
   let offset = 0
   const desc = data.map((d) => `${d.label} ${total ? Math.round((d.value / total) * 100) : 0}%`).join(', ')
   return (
-    <div className="relative mx-auto aspect-square w-[220px] max-w-full md:w-[280px]">
+    <div className="relative mx-auto aspect-square w-[210px] max-w-full md:w-[240px] xl:w-[260px]">
       <svg viewBox={`0 0 ${size} ${size}`} width="100%" height="100%" role="img" aria-label={`${centerLabel} ${centerValue}: ${desc}`}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F6E6CF" strokeWidth={thickness} />
         {total > 0 &&

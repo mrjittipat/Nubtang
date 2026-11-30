@@ -199,15 +199,15 @@ export default function Budget() {
   }
 
   return (
-    <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-8">
+    <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-6">
       <header className="flex items-center justify-between gap-2">
-        <h1 className="font-head text-[24px] font-bold whitespace-nowrap sm:text-[30px]">กระปุก &amp; งบ</h1>
-        <Button variant="outline" className="min-h-[44px] shrink-0 border-0 px-3 text-[15px] whitespace-nowrap sm:min-h-[48px] sm:px-4 sm:text-[16px]" onClick={() => setGoalSheet(true)}>
+        <h1 className="font-head text-[24px] font-bold whitespace-nowrap sm:text-[28px]">กระปุก &amp; งบ</h1>
+        <Button variant="outline" className="min-h-[44px] shrink-0 border-0 px-3 text-[15px] whitespace-nowrap sm:px-4" onClick={() => setGoalSheet(true)}>
           <Plus size={18} aria-hidden /> สร้างเป้าหมาย
         </Button>
       </header>
 
-      <h2 className="mt-5 mb-3 font-head text-[20px] font-semibold">กระปุกออมเงิน</h2>
+      <h2 className="mt-4 mb-3 font-head text-[19px] font-semibold">กระปุกออมเงิน</h2>
       {goals && goals.length === 0 ? (
         <Card>
           <EmptyState

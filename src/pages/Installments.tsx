@@ -90,8 +90,12 @@ export default function Installments() {
 
   return (
     <div className="pb-[calc(24px+env(safe-area-inset-bottom))]">
-      <TopBar title="ผ่อนสินค้า" />
-      <Page className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div className="lg:hidden">
+        <TopBar title="ผ่อนสินค้า" />
+      </div>
+      <Page className="lg:pt-6">
+        <h1 className="mb-4 hidden font-head text-[28px] font-bold lg:block">ผ่อนสินค้า</h1>
+        <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 xl:gap-8">
         <div>
         <section className="rounded-[26px] bg-choco p-5 text-white">
           <div className="grid grid-cols-2 gap-3">
@@ -220,6 +224,7 @@ export default function Installments() {
             </Button>
           </div>
         </Card>
+        </div>
       </Page>
 
       <Sheet open={del != null} onClose={() => setDel(null)} title={del?.name ?? ''}>

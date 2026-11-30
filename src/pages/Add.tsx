@@ -118,10 +118,10 @@ export default function Add() {
   })() : display
 
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[520px] flex-col px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-[calc(10px+env(safe-area-inset-bottom))] md:my-auto md:h-[min(100dvh,880px)] md:py-6">
-      <header className="flex items-center justify-between">
+    <div className="mx-auto flex h-dvh w-full max-w-[520px] flex-col px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-[calc(10px+env(safe-area-inset-bottom))] md:my-auto md:h-[min(100dvh,880px)] md:py-6 lg:h-auto lg:max-h-[calc(100dvh-32px)] lg:max-w-[780px] lg:rounded-[28px] lg:bg-card lg:p-6 lg:shadow-[0_12px_40px_rgba(74,37,17,0.08)]">
+      <header className="flex items-center justify-between lg:mb-4">
         <BackButton icon="close" label="ปิด" />
-        <h1 className="font-head text-xl font-semibold">{original ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}</h1>
+        <h1 className="font-head text-xl font-semibold lg:text-2xl">{original ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}</h1>
         <div className="w-12">
           {original && (
             <IconButton label="ลบรายการนี้" onClick={del} className="text-expense">
@@ -131,91 +131,97 @@ export default function Add() {
         </div>
       </header>
 
-      <Segmented
-        className="mt-1"
-        label="ประเภทรายการ"
-        value={kind}
-        onChange={(k) => {
-          setKind(k)
-          setCategoryId(undefined)
-          if (!original) setWalletId(undefined)
-        }}
-        options={[
-          { value: 'expense', label: 'รายจ่าย' },
-          { value: 'income', label: 'รายรับ' },
-        ]}
-      />
+      <div className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-6">
+        <div className="flex flex-col">
+          <Segmented
+            className="mt-1 lg:mt-0"
+            label="ประเภทรายการ"
+            value={kind}
+            onChange={(k) => {
+              setKind(k)
+              setCategoryId(undefined)
+              if (!original) setWalletId(undefined)
+            }}
+            options={[
+              { value: 'expense', label: 'รายจ่าย' },
+              { value: 'income', label: 'รายรับ' },
+            ]}
+          />
 
-      <div className="mt-1 text-center">
-        <p
-          aria-live="polite"
-          className={`font-head text-[clamp(36px,7dvh,52px)] leading-tight font-bold tabular ${kind === 'expense' ? 'text-expense' : 'text-income'}`}
-        >
-          {kind === 'expense' ? '−' : '+'}฿{shownAmount}
-        </p>
-        <button type="button" onClick={() => setSheet(true)} className="min-h-[36px] px-2 text-[15px] text-muted underline decoration-line underline-offset-4">
-          {relativeDayLabel(date)} {hhmm(date)} · {wallet?.name ?? 'เลือกกระเป๋า'}
-        </button>
-      </div>
-
-      <div className="mt-2 flex items-center gap-2 rounded-[20px] bg-card p-1.5 pl-4">
-        <label htmlFor="note" className="sr-only">
-          บันทึกช่วยจำ
-        </label>
-        <input
-          id="note"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder="บันทึกช่วยจำ (ไม่บังคับ)"
-          className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#86694F]"
-        />
-        <Link to="/scan" className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-squirrel-soft px-3 font-head text-[15px] font-medium">
-          <ScanLine size={18} aria-hidden /> สแกนสลิป
-        </Link>
-      </div>
-
-      <div role="radiogroup" aria-label="หมวด" className="mt-1.5 grid grid-cols-4 gap-x-2 gap-y-0.5">
-        {kindCats.map((c) => {
-          const active = c.id === selectedCat?.id
-          return (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => setCategoryId(c.id)}
-              className="flex min-h-[44px] flex-col items-center gap-1 py-0.5"
+          <div className="mt-1 text-center lg:mt-3">
+            <p
+              aria-live="polite"
+              className={`font-head text-[clamp(36px,7dvh,52px)] leading-tight font-bold tabular ${kind === 'expense' ? 'text-expense' : 'text-income'}`}
             >
-              <span
-                className={`flex h-[clamp(38px,6.2dvh,56px)] w-[clamp(38px,6.2dvh,56px)] items-center justify-center rounded-[18px] ${
-                  active ? 'bg-choco text-coin' : 'bg-card text-choco'
-                }`}
-              >
-                <Icon name={c.icon} size={22} />
-              </span>
-              <span className="w-full truncate text-center text-[13px] leading-tight">{c.name}</span>
+              {kind === 'expense' ? '−' : '+'}฿{shownAmount}
+            </p>
+            <button type="button" onClick={() => setSheet(true)} className="min-h-[36px] px-2 text-[15px] text-muted underline decoration-line underline-offset-4">
+              {relativeDayLabel(date)} {hhmm(date)} · {wallet?.name ?? 'เลือกกระเป๋า'}
             </button>
-          )
-        })}
-      </div>
+          </div>
 
-      <div className="mt-2 grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-[clamp(6px,1.2dvh,8px)]" aria-label="แป้นตัวเลข">
-        {KEYS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            aria-label={k === 'del' ? 'ลบตัวเลข' : k === '.' ? 'จุดทศนิยม' : k}
-            onClick={() => setAmount((a) => pressKey(a, k))}
-            className="flex min-h-[44px] items-center justify-center rounded-2xl bg-card font-head text-[24px] font-semibold active:bg-sand"
-          >
-            {k === 'del' ? <Delete size={24} aria-hidden /> : k}
-          </button>
-        ))}
-      </div>
+          <div className="mt-2 flex items-center gap-2 rounded-[20px] bg-card p-1.5 pl-4 lg:mt-3 lg:border lg:border-line lg:bg-cream">
+            <label htmlFor="note" className="sr-only">
+              บันทึกช่วยจำ
+            </label>
+            <input
+              id="note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="บันทึกช่วยจำ (ไม่บังคับ)"
+              className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#86694F]"
+            />
+            <Link to="/scan" className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-squirrel-soft px-3 font-head text-[15px] font-medium">
+              <ScanLine size={18} aria-hidden /> สแกนสลิป
+            </Link>
+          </div>
 
-      <Button variant="dark" className="mt-2 w-full shrink-0" disabled={busy || satang <= 0} onClick={save}>
-        บันทึก · {selectedCat?.name ?? ''}
-      </Button>
+          <div role="radiogroup" aria-label="หมวด" className="mt-1.5 grid grid-cols-4 gap-x-2 gap-y-0.5 lg:mt-4 lg:gap-y-2">
+            {kindCats.map((c) => {
+              const active = c.id === selectedCat?.id
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setCategoryId(c.id)}
+                  className="flex min-h-[44px] flex-col items-center gap-1 py-0.5"
+                >
+                  <span
+                    className={`flex h-[clamp(38px,6.2dvh,56px)] w-[clamp(38px,6.2dvh,56px)] items-center justify-center rounded-[18px] ${
+                      active ? 'bg-choco text-coin' : 'bg-card text-choco lg:bg-cream'
+                    }`}
+                  >
+                    <Icon name={c.icon} size={22} />
+                  </span>
+                  <span className="w-full truncate text-center text-[13px] leading-tight">{c.name}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="mt-2 flex min-h-0 flex-1 flex-col lg:mt-0">
+          <div className="grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-[clamp(6px,1.2dvh,8px)] lg:gap-2.5" aria-label="แป้นตัวเลข">
+            {KEYS.map((k) => (
+              <button
+                key={k}
+                type="button"
+                aria-label={k === 'del' ? 'ลบตัวเลข' : k === '.' ? 'จุดทศนิยม' : k}
+                onClick={() => setAmount((a) => pressKey(a, k))}
+                className="flex min-h-[44px] items-center justify-center rounded-2xl bg-card font-head text-[24px] font-semibold transition active:bg-sand lg:min-h-[54px] lg:bg-cream lg:hover:bg-sand/70"
+              >
+                {k === 'del' ? <Delete size={24} aria-hidden /> : k}
+              </button>
+            ))}
+          </div>
+
+          <Button variant="dark" className="mt-2 w-full shrink-0 lg:mt-3" disabled={busy || satang <= 0} onClick={save}>
+            บันทึก · {selectedCat?.name ?? ''}
+          </Button>
+        </div>
+      </div>
 
       <Sheet open={sheet} onClose={() => setSheet(false)} title="วันเวลาและกระเป๋า">
         <label htmlFor="dt" className="mb-2 block font-head font-medium">
