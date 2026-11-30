@@ -14,6 +14,7 @@ interface AuthValue {
   register: (nickname: string, email: string, password: string) => Promise<User>
   hasAccount: (email: string) => Promise<boolean>
   resetPassword: (email: string, newPassword: string) => Promise<void>
+  updateProfile: (updates: { nickname?: string; email?: string; newPassword?: string }) => Promise<User>
   logout: () => void
 }
 
@@ -106,13 +107,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await db.users.update(u.id, { salt, passwordHash })
   }, [])
 
+  const updateProfile = useCallback(
+    async (updates: { nickname?: string; email?: string; newPassword?: string }) => {
+      if (!user || user.id == null) throw new AuthError('ยังไม่ได้เข้าสู่ระบบ')
+      const patch: Partial<User> = {}
+
+      if (updates.nickname !== undefined) {
+        const cleanNick = updates.nickname.trim()
+        if (!cleanNick) throw new AuthError('กรุณาใส่ชื่อผู้ใช้')
+        patch.nickname = cleanNick
+      }
+
+      if (updates.email !== undefined) {
+        const cleanEmail = updates.email.trim().toLowerCase()
+        if (!isValidEmail(cleanEmail)) throw new AuthError('รูปแบบอีเมลไม่ถูกต้อง')
+        if (cleanEmail !== user.email) {
+          const dup = await db.users.where('email').equals(cleanEmail).first()
+          if (dup && dup.id !== user.id) throw new AuthError('อีเมลนี้ถูกใช้โดยบัญชีอื่นแล้ว')
+        }
+        patch.email = cleanEmail
+      }
+
+      if (updates.newPassword !== undefined && updates.newPassword !== '') {
+        if (updates.newPassword.length < 8) throw new AuthError('รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร')
+        const salt = randomSalt()
+        const passwordHash = await hashPassword(updates.newPassword, salt)
+        patch.salt = salt
+        patch.passwordHash = passwordHash
+      }
+
+      await db.users.update(user.id, patch)
+      const next: User = { ...user, ...patch }
+      setUser(next)
+      return next
+    },
+    [user],
+  )
+
   const logout = useCallback(() => {
     writeSession(null)
     setUser(null)
   }, [])
 
   return (
-    <Ctx.Provider value={{ user, ready, login, register, hasAccount, resetPassword, logout }}>
+    <Ctx.Provider value={{ user, ready, login, register, hasAccount, resetPassword, updateProfile, logout }}>
       {children}
     </Ctx.Provider>
   )

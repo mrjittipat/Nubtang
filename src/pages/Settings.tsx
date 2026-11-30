@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { Download, Eye, EyeOff, Lock, LogOut, Pencil, Plus, ShieldCheck, Tag, Trash2, Volume2, VolumeX } from 'lucide-react'
+import { Download, Eye, EyeOff, Lock, LogOut, Pencil, Plus, ShieldCheck, Tag, Trash2, UserCog, Volume2, VolumeX } from 'lucide-react'
 import { db } from '../db/db'
-import { useAuth, useUserId } from '../auth/AuthContext'
+import { AuthError, useAuth, useUserId } from '../auth/AuthContext'
 import { hasPin, removePin, setPin, setPinUnlocked, verifyPin } from '../auth/pin'
+import { passwordStrength } from '../auth/validate'
 import { useCategories, useCategoryMap, useTransactions, useWalletMap, useWallets } from '../db/hooks'
 import { CHART_COLORS, softColor } from '../db/defaults'
 import { clearUserData } from '../db/repo'
@@ -15,7 +16,7 @@ import { isSoundEnabled, playSound, setSoundEnabled } from '../lib/celebrate'
 import { Page } from '../components/AppShell'
 import { ICONS, Icon } from '../components/Icon'
 import { usePrivacy } from '../components/PrivacyContext'
-import { BackButton, Button, Card, Field, Mascot, Segmented, Sheet } from '../components/ui'
+import { BackButton, Button, Card, Field, Mascot, PasswordField, Segmented, Sheet } from '../components/ui'
 import { useToast } from '../components/Toast'
 
 const ICON_NAMES = Object.keys(ICONS)
@@ -25,7 +26,7 @@ const COLOR_PALETTE = ['#E8862E', '#2F7A4A', '#B5531A', '#C0392B', '#4A2511', '#
 
 export default function Settings() {
   const uid = useUserId()
-  const { user, logout } = useAuth()
+  const { user, updateProfile, logout } = useAuth()
   const nav = useNavigate()
   const toast = useToast()
   const wallets = useWallets()
@@ -36,6 +37,49 @@ export default function Settings() {
   const { hidden: privacyHidden, toggle: togglePrivacy } = usePrivacy()
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled())
   const [clearOpen, setClearOpen] = useState(false)
+
+  // ---- แก้ไขข้อมูลบัญชี (ชื่อผู้ใช้ / อีเมล / รหัสผ่าน) ----
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [editNickname, setEditNickname] = useState('')
+  const [editEmail, setEditEmail] = useState('')
+  const [editPassword, setEditPassword] = useState('')
+  const [editConfirm, setEditConfirm] = useState('')
+  const [accountError, setAccountError] = useState('')
+  const [accountBusy, setAccountBusy] = useState(false)
+
+  function openAccountEditor() {
+    setEditNickname(user?.nickname ?? '')
+    setEditEmail(user?.email ?? '')
+    setEditPassword('')
+    setEditConfirm('')
+    setAccountError('')
+    setAccountOpen(true)
+  }
+
+  async function saveAccount(e: FormEvent) {
+    e.preventDefault()
+    setAccountError('')
+    if (editPassword && editPassword !== editConfirm) {
+      setAccountError('รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน')
+      return
+    }
+    setAccountBusy(true)
+    try {
+      await updateProfile({
+        nickname: editNickname,
+        email: editEmail,
+        newPassword: editPassword || undefined,
+      })
+      setAccountOpen(false)
+      toast.show(editPassword ? 'อัปเดตข้อมูลบัญชีและรหัสผ่านเรียบร้อยแล้ว' : 'อัปเดตข้อมูลบัญชีเรียบร้อยแล้ว')
+    } catch (err) {
+      setAccountError(err instanceof AuthError ? err.message : 'บันทึกข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง')
+    } finally {
+      setAccountBusy(false)
+    }
+  }
+
+  const editPassStrength = passwordStrength(editPassword)
 
   function toggleSound() {
     const next = !soundOn
@@ -174,10 +218,18 @@ export default function Settings() {
             <span className="rounded-full ring-2 ring-coin/60">
               <Mascot size={62} />
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate font-head text-[22px] font-bold">{user?.nickname}</p>
               <p className="truncate text-sm text-white/75">{user?.email}</p>
             </div>
+            <button
+              type="button"
+              onClick={openAccountEditor}
+              className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-white/20 bg-white/12 px-3 font-head text-xs font-semibold whitespace-nowrap text-coin backdrop-blur-sm transition hover:bg-white/20"
+            >
+              <Pencil size={14} aria-hidden />
+              <span>แก้ไข</span>
+            </button>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
@@ -196,6 +248,20 @@ export default function Settings() {
 
         <div className="flex flex-col gap-4">
           <Card className="overflow-hidden">
+            <button
+              type="button"
+              onClick={openAccountEditor}
+              className="flex min-h-[64px] w-full cursor-pointer items-center gap-3.5 border-b border-line px-5 py-3 text-left transition hover:bg-sand/40"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-coin-soft text-choco">
+                <UserCog size={20} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-head text-[16px] font-semibold">แก้ไขข้อมูลบัญชี</span>
+                <span className="block text-xs text-muted">เปลี่ยนชื่อผู้ใช้ อีเมล และรหัสผ่านได้อย่างอิสระ</span>
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => setCatManagerOpen(true)}
@@ -491,6 +557,79 @@ export default function Settings() {
             </Button>
           )}
         </div>
+      </Sheet>
+
+      <Sheet open={accountOpen} onClose={() => !accountBusy && setAccountOpen(false)} title="แก้ไขข้อมูลบัญชี">
+        <form onSubmit={saveAccount} noValidate className="flex flex-col gap-3.5">
+          <Field
+            label="ชื่อผู้ใช้ (ชื่อเล่น)"
+            autoComplete="nickname"
+            placeholder="ให้น้องกระรอกเรียกคุณว่า..."
+            value={editNickname}
+            onChange={(e) => setEditNickname(e.target.value)}
+          />
+          <Field
+            label="อีเมล"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="name@gmail.com"
+            value={editEmail}
+            onChange={(e) => setEditEmail(e.target.value)}
+          />
+          <PasswordField
+            label="รหัสผ่านใหม่ (เว้นว่างถ้าไม่เปลี่ยน)"
+            autoComplete="new-password"
+            placeholder="อย่างน้อย 8 ตัวอักษร"
+            value={editPassword}
+            onChange={(e) => setEditPassword(e.target.value)}
+            after={
+              editPassword ? (
+                <div className="mt-1.5">
+                  <div className="grid grid-cols-4 gap-1.5" aria-hidden>
+                    {[1, 2, 3, 4].map((i) => (
+                      <span
+                        key={i}
+                        className="h-1.5 rounded-full transition-colors"
+                        style={{ background: editPassStrength.score >= i ? editPassStrength.color : '#F0DEC6' }}
+                      />
+                    ))}
+                  </div>
+                  <p className="mt-1 text-xs text-muted" aria-live="polite">
+                    {editPassStrength.label && (
+                      <span className="font-semibold" style={{ color: editPassStrength.score === 3 ? '#8a6d00' : editPassStrength.color }}>
+                        {editPassStrength.label} ·{' '}
+                      </span>
+                    )}
+                    {editPassStrength.hint}
+                  </p>
+                </div>
+              ) : undefined
+            }
+          />
+          {editPassword && (
+            <PasswordField
+              label="ยืนยันรหัสผ่านใหม่"
+              autoComplete="new-password"
+              placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
+              value={editConfirm}
+              onChange={(e) => setEditConfirm(e.target.value)}
+            />
+          )}
+          {accountError && (
+            <p role="alert" className="rounded-xl bg-expense-soft px-3 py-2 text-[14px] text-expense">
+              {accountError}
+            </p>
+          )}
+          <div className="mt-1 grid grid-cols-2 gap-3">
+            <Button variant="secondary" disabled={accountBusy} onClick={() => setAccountOpen(false)}>
+              ยกเลิก
+            </Button>
+            <Button type="submit" disabled={accountBusy}>
+              {accountBusy ? 'กำลังบันทึก…' : 'บันทึก'}
+            </Button>
+          </div>
+        </form>
       </Sheet>
 
       <Sheet open={clearOpen} onClose={() => setClearOpen(false)} title="ล้างข้อมูลทั้งหมด?">
