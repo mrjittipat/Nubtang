@@ -40,18 +40,18 @@ export default function Welcome() {
   function launchToLogin() {
     if (locked) return
     const { dist, targetX, targetY } = measureDistance()
-    // ดูดเหรียญขึ้นไปลงตรงกลางวงกลมเป้าพอดี
+    // ล็อกเหรียญลงตรงกลางวงกลมเป้าพอดี ไม่เลยขอบ
     setPhase('snapping')
     setPullY(dist)
     triggerCoinBurst('normal')
-    // หลังเหรียญเข้าเป้า เริ่มเอฟเฟกต์วาร์ปสีเหลืองขยายเต็มจอแล้วเข้าหน้า Login
+    // รอให้เห็นเหรียญล็อกเข้าเป้าชัด ๆ แล้วค่อยขยายเอฟเฟกต์วาร์ปสีเหลืองทอง
     window.setTimeout(() => {
       setWarpOrigin({ x: targetX, y: targetY })
       setPhase('warping')
-    }, 170)
+    }, 340)
     window.setTimeout(() => {
       nav('/login')
-    }, 560)
+    }, 1050)
   }
 
   function onCoinDown(e: PointerEvent<HTMLDivElement>) {
@@ -66,8 +66,8 @@ export default function Welcome() {
     if (startYRef.current == null || locked) return
     const dist = targetDistRef.current
     const raw = Math.max(0, startYRef.current - e.clientY)
-    const clamped = raw <= dist ? raw : dist + (raw - dist) * 0.18
-    setPullY(clamped)
+    // ล็อกระยะสูงสุดที่จุดศูนย์กลางวงกลมเป้า ไม่ให้ดึงเลยขึ้นไป
+    setPullY(Math.min(dist, raw))
   }
 
   function onCoinUp() {
@@ -153,11 +153,11 @@ export default function Welcome() {
               }
             }}
             style={{
-              transform: `translate3d(0, ${-pullY}px, 0) scale(${phase === 'warping' ? 1.25 : locked ? 1.05 : 1 + progress * 0.14}) rotate(${locked ? 360 : progress * 20}deg)`,
+              transform: `translate3d(0, ${-pullY}px, 0) scale(${locked ? 1 : 1 + progress * 0.08}) rotate(${locked ? 360 : progress * 20}deg)`,
               transition: dragging
                 ? 'none'
                 : locked
-                  ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)'
+                  ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)'
                   : 'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1)',
             }}
             className={`absolute bottom-[18px] z-20 flex h-16 w-16 cursor-grab touch-none items-center justify-center rounded-full active:cursor-grabbing ${

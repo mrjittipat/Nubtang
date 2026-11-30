@@ -242,10 +242,10 @@
   animation: coin-float 2.1s ease-in-out infinite;
 }
 .anim-gold-warp {
-  animation: gold-warp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: gold-warp 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .anim-ring-shockwave {
-  animation: ring-shockwave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: ring-shockwave 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
