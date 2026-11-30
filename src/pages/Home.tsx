@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowDown, ArrowUp, Bell, ChevronRight, Mic, ScanLine, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, ChevronRight, Mic, ScanLine, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth, useUserId } from '../auth/AuthContext'
 import { db } from '../db/db'
@@ -144,10 +144,42 @@ export default function Home() {
     rec.start()
   }
 
+  // ค้นหา & กรองรายการ
+  const [search, setSearch] = useState('')
+  const [filterOpen, setFilterOpen] = useState(false)
+  const [filterKind, setFilterKind] = useState<'all' | 'expense' | 'income' | 'transfer'>('all')
+  const [filterCat, setFilterCat] = useState<string>('')
+  const [filterWallet, setFilterWallet] = useState<string>('')
+  const activeFilterCount = (filterKind !== 'all' ? 1 : 0) + (filterCat ? 1 : 0) + (filterWallet ? 1 : 0)
+  const hasQueryOrFilter = search.trim().length > 0 || activeFilterCount > 0
+
+  function clearFilters() {
+    setSearch('')
+    setFilterKind('all')
+    setFilterCat('')
+    setFilterWallet('')
+  }
+
+  const filteredTxs = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return txs.filter((t) => {
+      if (filterKind !== 'all' && t.kind !== filterKind) return false
+      if (filterCat && String(t.categoryId ?? '') !== filterCat) return false
+      if (filterWallet && String(t.walletId) !== filterWallet && String(t.toWalletId ?? '') !== filterWallet) return false
+      if (q) {
+        const catName = t.categoryId != null ? (catMap.get(t.categoryId)?.name ?? '') : ''
+        const wName = walletMap.get(t.walletId)?.name ?? ''
+        const hay = `${t.note} ${catName} ${wName} ${satangToBahtString(t.amount, 'auto')}`.toLowerCase()
+        if (!hay.includes(q)) return false
+      }
+      return true
+    })
+  }, [txs, search, filterKind, filterCat, filterWallet, catMap, walletMap])
+
   // รายการล่าสุดจัดกลุ่มตามวัน
   const [showAll, setShowAll] = useState(false)
   const groups = useMemo(() => {
-    const list = txs.slice(0, showAll ? 200 : 12)
+    const list = filteredTxs.slice(0, showAll || hasQueryOrFilter ? 200 : 12)
     const g: { key: string; label: string; items: typeof list }[] = []
     for (const t of list) {
       const k = dayKey(t.date)
@@ -159,7 +191,7 @@ export default function Home() {
       grp.items.push(t)
     }
     return g
-  }, [txs, showAll])
+  }, [filteredTxs, showAll, hasQueryOrFilter])
 
   return (
     <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-7">
@@ -294,28 +326,152 @@ export default function Home() {
       </form>
 
       <section className="mt-5 rounded-[26px] border border-line/75 bg-card p-4 shadow-[0_4px_24px_rgba(74,37,17,0.05)] sm:p-6" aria-label="รายการล่าสุด">
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h2 className="font-head text-[19px] font-bold">รายการล่าสุด</h2>
             {txs.length > 0 && (
               <span className="rounded-full bg-sand px-2.5 py-0.5 font-head text-xs font-semibold text-muted tabular">
-                {txs.length}
+                {hasQueryOrFilter ? `พบ ${filteredTxs.length}` : txs.length}
               </span>
             )}
           </div>
-          {txs.length > 12 && (
-            <button
-              type="button"
-              onClick={() => setShowAll((s) => !s)}
-              className="min-h-[38px] rounded-full bg-income-soft px-3.5 font-head text-sm font-semibold text-income transition hover:brightness-95"
-            >
-              {showAll ? 'ย่อรายการ' : 'ดูทั้งหมด'}
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {txs.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setFilterOpen((v) => !v)}
+                aria-expanded={filterOpen}
+                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full px-3 font-head text-sm font-medium transition ${
+                  filterOpen || activeFilterCount > 0 ? 'bg-choco text-white' : 'bg-sand/80 text-choco hover:bg-sand'
+                }`}
+              >
+                <SlidersHorizontal size={15} aria-hidden />
+                กรอง
+                {activeFilterCount > 0 && (
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-coin px-1 text-xs font-bold text-choco">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+            )}
+            {!hasQueryOrFilter && txs.length > 12 && (
+              <button
+                type="button"
+                onClick={() => setShowAll((s) => !s)}
+                className="min-h-[38px] cursor-pointer rounded-full bg-income-soft px-3.5 font-head text-sm font-semibold text-income transition hover:brightness-95"
+              >
+                {showAll ? 'ย่อรายการ' : 'ดูทั้งหมด'}
+              </button>
+            )}
+          </div>
         </div>
+
+        {txs.length > 0 && (
+          <div className="mb-3 flex flex-col gap-2.5">
+            <div className="flex items-center gap-2 rounded-2xl border border-line/80 bg-cream/70 px-3.5 transition focus-within:border-squirrel focus-within:bg-card focus-within:ring-4 focus-within:ring-squirrel/10">
+              <Search size={17} className="shrink-0 text-muted" aria-hidden />
+              <label htmlFor="tx-search" className="sr-only">
+                ค้นหารายการ
+              </label>
+              <input
+                id="tx-search"
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="ค้นหาชื่อรายการ, หมวดหมู่, กระเป๋า หรือยอดเงิน…"
+                className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-[#86694F]"
+              />
+              {search && (
+                <button
+                  type="button"
+                  aria-label="ล้างคำค้น"
+                  onClick={() => setSearch('')}
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-sand"
+                >
+                  <X size={16} aria-hidden />
+                </button>
+              )}
+            </div>
+
+            {filterOpen && (
+              <div className="rounded-2xl border border-line/70 bg-cream/80 p-3">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="กรองตามประเภท">
+                  {(
+                    [
+                      ['all', 'ทั้งหมด'],
+                      ['expense', 'รายจ่าย'],
+                      ['income', 'รายรับ'],
+                      ['transfer', 'โอน'],
+                    ] as const
+                  ).map(([k, label]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setFilterKind(k)}
+                      className={`min-h-[36px] cursor-pointer rounded-full px-3.5 font-head text-sm font-medium transition ${
+                        filterKind === k ? 'bg-choco text-white' : 'bg-card text-choco border border-line/80 hover:bg-sand/60'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                  <select
+                    aria-label="กรองตามหมวดหมู่"
+                    value={filterCat}
+                    onChange={(e) => setFilterCat(e.target.value)}
+                    className="h-11 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-squirrel"
+                  >
+                    <option value="">ทุกหมวดหมู่</option>
+                    {cats.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.kind === 'income' ? 'รายรับ' : 'รายจ่าย'})
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="กรองตามกระเป๋าเงิน"
+                    value={filterWallet}
+                    onChange={(e) => setFilterWallet(e.target.value)}
+                    className="h-11 w-full rounded-xl border border-line bg-card px-3 text-base outline-none focus:border-squirrel"
+                  >
+                    <option value="">ทุกกระเป๋าเงิน</option>
+                    {wallets.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {hasQueryOrFilter && (
+                  <div className="mt-2 flex justify-end">
+                    <button type="button" onClick={clearFilters} className="min-h-[36px] px-2 font-head text-sm font-medium text-rust hover:underline">
+                      ล้างตัวกรองทั้งหมด
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
         {txsRaw && txs.length === 0 && (
           <EmptyState title="ยังไม่มีรายการเลย" text={'ลองพิมพ์ "ข้าวมันไก่ 50" ในช่องจดด่วนด้านบน หรือกดปุ่ม + เพิ่มรายการ'} />
+        )}
+
+        {txs.length > 0 && filteredTxs.length === 0 && (
+          <div className="flex flex-col items-center py-8 text-center">
+            <p className="font-head text-lg font-semibold">ไม่พบรายการที่ตรงกัน</p>
+            <p className="mt-1 text-sm text-muted">ลองเปลี่ยนคำค้นหรือล้างตัวกรองดูนะ</p>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-3 min-h-[42px] rounded-2xl bg-sand px-4 font-head text-sm font-semibold text-choco hover:bg-[#EFE0C5]"
+            >
+              ล้างตัวกรอง
+            </button>
+          </div>
         )}
 
         {groups.map((g) => (

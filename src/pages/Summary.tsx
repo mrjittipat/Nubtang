@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCategoryMap, useTransactionsRaw, useWalletMap } from '../db/hooks'
 import { inMonth, monthTotals, spendByCategory } from '../db/calc'
 import { CHART_COLORS } from '../db/defaults'
-import { addMonths, monthKey, monthLabel } from '../lib/date'
+import { addMonths, monthKey, monthLabel, monthLabelShort } from '../lib/date'
 import { fmt } from '../lib/money'
 import { Donut } from '../components/Donut'
 import { Card, EmptyState, IconButton, Mascot, Segmented, Sheet } from '../components/ui'
@@ -44,6 +44,17 @@ export default function Summary() {
 
   const diff = prevTotal - total
   const catTxs = openCat == null ? [] : txs.filter((t) => t.kind === kind && (t.categoryId ?? 0) === openCat && inMonth(t, month))
+
+  // แนวโน้ม 6 เดือนย้อนหลังนับจากเดือนที่เลือก
+  const trend6 = useMemo(() => {
+    const list = [-5, -4, -3, -2, -1, 0].map((d) => {
+      const m = addMonths(month, d)
+      const t = monthTotals(txs, m)
+      return { month: m, label: monthLabelShort(m), income: t.income, expense: t.expense }
+    })
+    const maxVal = Math.max(1, ...list.flatMap((x) => [x.income, x.expense]))
+    return { list, maxVal }
+  }, [txs, month])
 
   return (
     <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-6">
@@ -175,6 +186,56 @@ export default function Summary() {
           </div>
         </>
       )}
+
+      <Card className="mt-5 p-4 sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-head text-[17px] font-semibold">แนวโน้มรายรับ-รายจ่าย 6 เดือน</h2>
+            <p className="text-xs text-muted">แตะที่เดือนเพื่อดูรายละเอียดเดือนนั้น</p>
+          </div>
+          <div className="flex items-center gap-3 text-xs font-medium text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-income" aria-hidden /> รายรับ
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-squirrel" aria-hidden /> รายจ่าย
+            </span>
+          </div>
+        </div>
+        <div className="grid grid-cols-6 gap-2 sm:gap-3" role="group" aria-label="กราฟแนวโน้ม 6 เดือน">
+          {trend6.list.map((m) => {
+            const incH = m.income > 0 ? Math.max(6, Math.round((m.income / trend6.maxVal) * 100)) : 0
+            const expH = m.expense > 0 ? Math.max(6, Math.round((m.expense / trend6.maxVal) * 100)) : 0
+            const isActive = m.month === month
+            return (
+              <button
+                key={m.month}
+                type="button"
+                onClick={() => setMonth(m.month)}
+                title={`${m.label}: รายรับ ${fmt(m.income)} / รายจ่าย ${fmt(m.expense)}`}
+                aria-label={`${m.label} รายรับ ${fmt(m.income)} รายจ่าย ${fmt(m.expense)}`}
+                className={`flex cursor-pointer flex-col items-center rounded-2xl px-1 py-2 transition ${
+                  isActive ? 'bg-sand/80 ring-1 ring-squirrel/50' : 'hover:bg-sand/40'
+                }`}
+              >
+                <div className="flex h-28 w-full items-end justify-center gap-1 sm:h-36 sm:gap-1.5">
+                  <span
+                    className="w-2.5 rounded-t-md bg-income transition-[height] duration-300 sm:w-4"
+                    style={{ height: `${incH}%` }}
+                  />
+                  <span
+                    className="w-2.5 rounded-t-md bg-squirrel transition-[height] duration-300 sm:w-4"
+                    style={{ height: `${expH}%` }}
+                  />
+                </div>
+                <span className={`mt-2 truncate font-head text-[11px] sm:text-xs ${isActive ? 'font-bold text-choco' : 'text-muted'}`}>
+                  {m.label}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </Card>
 
       <Sheet open={openCat != null} onClose={() => setOpenCat(null)} title={`${catMap.get(openCat ?? -1)?.name ?? 'ไม่ระบุหมวด'} · ${monthLabel(month)}`}>
         <div className="flex flex-col">

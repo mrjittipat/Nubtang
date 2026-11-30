@@ -1,7 +1,9 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router'
 import AppShell, { AuthFrame, Frame } from './components/AppShell'
 import { AuthProvider, useAuth } from './auth/AuthContext'
+import { hasPin, isPinUnlocked, setPinUnlocked } from './auth/pin'
+import { PinLock } from './components/PinLock'
 import { ToastProvider } from './components/Toast'
 import { Mascot } from './components/ui'
 import Welcome from './pages/Welcome'
@@ -30,10 +32,32 @@ function Loading() {
 
 /** หน้าที่ต้องล็อกอินก่อน */
 function RequireAuth({ children }: { children: ReactNode }) {
-  const { user, ready } = useAuth()
+  const { user, ready, logout } = useAuth()
   const loc = useLocation()
+  const [, setTick] = useState(0)
+
+  useEffect(() => {
+    const onLock = () => setTick((t) => t + 1)
+    window.addEventListener('nubtung:lock', onLock)
+    return () => window.removeEventListener('nubtung:lock', onLock)
+  }, [])
+
   if (!ready) return <Loading />
   if (!user) return <Navigate to="/welcome" replace state={{ from: loc.pathname }} />
+  const uid = user.id!
+  if (hasPin(uid) && !isPinUnlocked(uid)) {
+    return (
+      <PinLock
+        userId={uid}
+        nickname={user.nickname}
+        onUnlock={() => setTick((t) => t + 1)}
+        onLogout={() => {
+          setPinUnlocked(uid, false)
+          logout()
+        }}
+      />
+    )
+  }
   return <>{children}</>
 }
 
