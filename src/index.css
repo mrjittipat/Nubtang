@@ -248,8 +248,28 @@
   animation: ring-shockwave 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes speech-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.86);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.anim-speech-pop {
+  transform-origin: 26px -6px;
+  animation: speech-pop 280ms cubic-bezier(0.22, 1.28, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-toast,
+  .anim-speech-pop,
   .anim-sheet,
   .anim-coin,
   .anim-mascot-bounce,

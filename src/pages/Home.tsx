@@ -282,17 +282,23 @@ export default function Home() {
 
       {coachIdx != null && (
         <div
+          key={coachIdx}
           role="status"
-          className="anim-toast mt-3 flex items-center justify-between gap-3 rounded-2xl border border-coin/60 bg-coin-soft/80 px-4 py-2.5 text-sm text-choco shadow-[0_4px_16px_rgba(245,197,24,0.18)]"
+          className="anim-speech-pop relative mt-3.5 flex items-center justify-between gap-3 rounded-[22px] rounded-tl-[10px] border-[1.5px] border-coin/85 bg-[#FFF4CF] px-4 py-3 text-sm text-choco shadow-[0_8px_22px_rgba(232,134,46,0.16)]"
         >
-          <p className="flex-1 leading-snug">
+          {/* หางกล่องคำพูดชี้ขึ้นไปหาน้องกระรอก */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -top-[8.5px] left-[19px] h-4 w-4 rotate-45 rounded-tl-[4px] border-t-[1.5px] border-l-[1.5px] border-coin/85 bg-[#FFF4CF]"
+          />
+          <p className="relative flex-1 leading-snug">
             <b className="font-head font-semibold text-brand">น้องกระรอก:</b> {coachLines[coachIdx]}
           </p>
           <button
             type="button"
             aria-label="ปิดข้อความน้องกระรอก"
             onClick={() => setCoachIdx(null)}
-            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-choco/10"
+            className="relative flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition hover:bg-choco/10"
           >
             <X size={15} aria-hidden />
           </button>
