@@ -141,7 +141,7 @@ export default function Scan() {
           {phase === 'error' && <p className="mt-8 max-w-[300px] text-center text-[15px] text-white/85">{error}</p>}
         </div>
 
-        <div className="rounded-t-[28px] bg-cream px-4 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-choco md:mb-8 md:rounded-[28px] md:px-6 md:pb-6 lg:mb-0 lg:p-7">
+        <div className="rounded-t-[28px] bg-cream px-4 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))] text-choco md:mb-8 md:rounded-[28px] md:px-6 md:pb-6 lg:mb-0 lg:border lg:border-line/70 lg:bg-card lg:p-7 lg:shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
           <div className="mb-5 hidden lg:block">
             <h1 className="font-head text-[26px] font-bold text-brand">สแกนสลิป</h1>
             <p className="mt-1 text-sm text-muted">เลือกรูปสลิปโอนเงิน 1 รูป หรือหลายรูปพร้อมกัน น้องกระรอกจะอ่านยอดและหมวดหมู่ให้อัตโนมัติ</p>

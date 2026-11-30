@@ -50,12 +50,16 @@ function GoalCard({
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
-      className={`relative flex flex-col rounded-[24px] p-4 transition ${dark ? 'bg-choco text-white' : 'bg-card text-choco'} ${
+      className={`relative flex flex-col rounded-[24px] p-4 transition-all duration-200 ${
+        dark
+          ? 'hero-choco text-white'
+          : 'border border-line/75 bg-card text-choco shadow-[0_4px_20px_rgba(74,37,17,0.05)]'
+      } ${
         dragOver
           ? 'scale-[1.02] ring-4 ring-squirrel'
           : dragging
             ? 'ring-2 ring-dashed ring-squirrel/70'
-            : ''
+            : 'hover:-translate-y-0.5'
       }`}
     >
       {dragOver && (
@@ -314,7 +318,7 @@ export default function Budget() {
     <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-6">
       <header className="flex items-center justify-between gap-2">
         <h1 className="font-head text-[24px] font-bold whitespace-nowrap sm:text-[28px]">กระปุก &amp; งบ</h1>
-        <Button variant="outline" className="min-h-[44px] shrink-0 border-0 px-3 text-[15px] whitespace-nowrap sm:px-4" onClick={() => setGoalSheet(true)}>
+        <Button variant="primary" className="min-h-[44px] shrink-0 px-3.5 text-[15px] whitespace-nowrap sm:px-4" onClick={() => setGoalSheet(true)}>
           <Plus size={18} aria-hidden /> สร้างเป้าหมาย
         </Button>
       </header>

@@ -118,7 +118,7 @@ export default function Add() {
   })() : display
 
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[520px] flex-col px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-[calc(10px+env(safe-area-inset-bottom))] md:my-auto md:h-[min(100dvh,880px)] md:py-6 lg:h-auto lg:max-h-[calc(100dvh-32px)] lg:max-w-[780px] lg:rounded-[28px] lg:bg-card lg:p-6 lg:shadow-[0_12px_40px_rgba(74,37,17,0.08)]">
+    <div className="mx-auto flex h-dvh w-full max-w-[520px] flex-col px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-[calc(10px+env(safe-area-inset-bottom))] md:my-auto md:h-[min(100dvh,880px)] md:py-6 lg:h-auto lg:max-h-[calc(100dvh-32px)] lg:max-w-[820px] lg:rounded-[30px] lg:border lg:border-line/75 lg:bg-card lg:p-7 lg:shadow-[0_18px_48px_rgba(74,37,17,0.08)]">
       <header className="flex items-center justify-between lg:mb-4">
         <BackButton icon="close" label="ปิด" />
         <h1 className="font-head text-xl font-semibold lg:text-2xl">{original ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}</h1>

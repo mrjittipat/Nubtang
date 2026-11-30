@@ -97,24 +97,24 @@ export default function Installments() {
         <h1 className="mb-4 hidden font-head text-[28px] font-bold lg:block">ผ่อนสินค้า</h1>
         <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 xl:gap-8">
         <div>
-        <section className="rounded-[26px] bg-choco p-5 text-white">
+        <section className="hero-choco rounded-[28px] p-5 text-white sm:p-6">
           <div className="grid grid-cols-2 gap-3">
-            <div className="min-w-0">
-              <p className="text-[14px] text-white/80 sm:text-[15px]">ผ่อนต่อเดือนตอนนี้</p>
-              <p className="truncate font-head text-[22px] font-bold tabular sm:text-[28px]">{fmt(perMonthNow)}</p>
+            <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
+              <p className="text-xs text-white/75 sm:text-sm">ผ่อนต่อเดือนตอนนี้</p>
+              <p className="mt-0.5 truncate font-head text-[22px] font-bold tabular sm:text-[26px]">{fmt(perMonthNow)}</p>
             </div>
-            <div className="min-w-0">
-              <p className="text-[14px] text-white/80 sm:text-[15px]">ยังต้องผ่อนอีก</p>
-              <p className="truncate font-head text-[22px] font-bold tabular sm:text-[28px]">{fmt(owed)}</p>
+            <div className="min-w-0 rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
+              <p className="text-xs text-white/75 sm:text-sm">ยังต้องผ่อนอีก</p>
+              <p className="mt-0.5 truncate font-head text-[22px] font-bold tabular sm:text-[26px]">{fmt(owed)}</p>
             </div>
           </div>
-          <p className="mt-2 text-[14px] text-white/85">
+          <p className="mt-3 text-[13px] text-white/80 sm:text-[14px]">
             {pctNow != null ? `คิดเป็น ${pctNow}% ของรายรับต่อเดือน` : 'ยังไม่มีรายรับเดือนนี้'}
             {chargeDays.length > 0 && ` · ตัดผ่านกระเป๋าอัตโนมัติทุกวันที่ ${chargeDays.join(', ')}`}
           </p>
         </section>
 
-        <h2 className="mt-5 mb-3 font-head text-[20px] font-semibold">กำลังผ่อนอยู่</h2>
+        <h2 className="mt-5 mb-3 font-head text-[19px] font-semibold">กำลังผ่อนอยู่</h2>
         {list && list.length === 0 && (
           <Card>
             <EmptyState title="ไม่มีรายการผ่อน" text="ลองใช้ตัวคำนวณด้านล่างก่อนตัดสินใจผ่อนนะ" />
@@ -125,7 +125,13 @@ export default function Installments() {
             const paid = periodsDue(i, now)
             const next = nextPeriod(i, now)
             return (
-              <button key={i.id} type="button" onClick={() => setDel(i)} className="rounded-[22px] bg-card p-4 text-left" aria-label={`${i.name} จ่ายแล้ว ${paid} จาก ${i.months} งวด แตะเพื่อจัดการ`}>
+              <button
+                key={i.id}
+                type="button"
+                onClick={() => setDel(i)}
+                className="rounded-[24px] border border-line/75 bg-card p-4 text-left shadow-[0_4px_20px_rgba(74,37,17,0.05)] transition hover:-translate-y-0.5 hover:border-squirrel/60"
+                aria-label={`${i.name} จ่ายแล้ว ${paid} จาก ${i.months} งวด แตะเพื่อจัดการ`}
+              >
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="truncate font-head text-[18px] font-semibold">{i.name}</span>
                   <span className="shrink-0 font-head font-semibold tabular">

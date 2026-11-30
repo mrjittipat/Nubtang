@@ -31,11 +31,12 @@
 @layer base {
   html,
   body {
-    background: var(--color-sand);
+    background: var(--color-cream);
     color: var(--color-choco);
     font-family: var(--font-sans);
     overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
   }
 
   body {
@@ -60,6 +61,29 @@
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+@utility bg-app-canvas {
+  background-color: #faf4e8;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(245, 197, 24, 0.1) 0px, transparent 48%),
+    radial-gradient(at 100% 0%, rgba(232, 134, 46, 0.08) 0px, transparent 44%);
+}
+
+@utility hero-choco {
+  background-color: #4a2511;
+  background-image:
+    radial-gradient(circle at 92% 12%, rgba(245, 197, 24, 0.2), transparent 46%),
+    linear-gradient(135deg, #522913 0%, #3d1d0c 58%, #2b1307 100%);
+  box-shadow: 0 14px 32px rgba(74, 37, 17, 0.18);
+}
+
+@utility hero-coin {
+  background-color: #f5c518;
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.38), transparent 52%),
+    linear-gradient(135deg, #f8cf35 0%, #f1bc16 100%);
+  box-shadow: 0 12px 28px rgba(245, 197, 24, 0.25);
 }
 
 @keyframes toast-in {

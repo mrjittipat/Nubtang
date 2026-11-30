@@ -86,63 +86,94 @@ export default function Summary() {
       />
 
       {raw && total === 0 ? (
-        <Card className="mt-4">
+        <Card className="mt-5">
           <EmptyState title={`ยังไม่มี${kind === 'expense' ? 'รายจ่าย' : 'รายรับ'}ใน${monthLabel(month)}`} text="จดรายการแรกแล้วกลับมาดูสรุปสวย ๆ ได้ที่นี่" />
         </Card>
       ) : (
-        <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-6 xl:gap-8">
-          <Card className="p-5 md:p-6">
-            <Donut data={chart} centerLabel={kind === 'expense' ? 'ใช้ไปทั้งหมด' : 'รับทั้งหมด'} centerValue={fmt(total)} />
-            {prevTotal > 0 && diff !== 0 && (
-              <div className={`mt-5 flex items-center gap-3 rounded-[18px] p-3 ${(kind === 'expense') === diff > 0 ? 'bg-income-soft' : 'bg-squirrel-soft'}`}>
-                <Mascot size={52} className="border-2 border-white" />
-                <p className="text-[15px]">
-                  {kind === 'expense' ? (
-                    diff > 0 ? (
+        <>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="hero-choco rounded-[22px] p-4 text-white">
+              <p className="text-xs text-white/75">{kind === 'expense' ? 'รายจ่ายรวม' : 'รายรับรวม'}</p>
+              <p className="mt-1 truncate font-head text-[24px] font-bold tabular">{fmt(total)}</p>
+            </div>
+            <Card className="p-4">
+              <p className="text-xs text-muted">เทียบเดือนก่อน</p>
+              <p className={`mt-1 truncate font-head text-[22px] font-bold tabular ${prevTotal === 0 ? 'text-muted' : (kind === 'expense') === diff > 0 ? 'text-income' : 'text-rust'}`}>
+                {prevTotal === 0 ? '—' : `${diff > 0 ? '−' : '+'}${fmt(Math.abs(diff))}`}
+              </p>
+            </Card>
+            <Card className="col-span-2 p-4 sm:col-span-1">
+              <p className="text-xs text-muted">หมวดอันดับ 1</p>
+              <p className="mt-1 truncate font-head text-[20px] font-bold text-brand">
+                {rows[0] ? `${catMap.get(rows[0].categoryId)?.name ?? 'ไม่ระบุหมวด'} (${Math.round((rows[0].total / total) * 100)}%)` : '—'}
+              </p>
+            </Card>
+          </div>
+
+          <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-6">
+            <Card className="p-5 md:p-6">
+              <Donut data={chart} centerLabel={kind === 'expense' ? 'ใช้ไปทั้งหมด' : 'รับทั้งหมด'} centerValue={fmt(total)} />
+              {prevTotal > 0 && diff !== 0 && (
+                <div className={`mt-5 flex items-center gap-3 rounded-[18px] p-3 ${(kind === 'expense') === diff > 0 ? 'bg-income-soft' : 'bg-squirrel-soft'}`}>
+                  <Mascot size={48} className="border-2 border-white" />
+                  <p className="text-[14px] leading-snug">
+                    {kind === 'expense' ? (
+                      diff > 0 ? (
+                        <>
+                          ใช้น้อยกว่าเดือนที่แล้ว <b className="font-head text-income">{fmt(diff)}</b> เก่งมาก!
+                        </>
+                      ) : (
+                        <>
+                          ใช้มากกว่าเดือนที่แล้ว <b className="font-head text-rust">{fmt(-diff)}</b> ค่อย ๆ ลดกันนะ
+                        </>
+                      )
+                    ) : diff < 0 ? (
                       <>
-                        ใช้น้อยกว่าเดือนที่แล้ว <b className="font-head text-income">{fmt(diff)}</b> เก่งมาก!
+                        รับมากกว่าเดือนที่แล้ว <b className="font-head text-income">{fmt(-diff)}</b> ยอดเยี่ยม!
                       </>
                     ) : (
                       <>
-                        ใช้มากกว่าเดือนที่แล้ว <b className="font-head text-rust">{fmt(-diff)}</b> ค่อย ๆ ลดกันนะ
+                        รับน้อยกว่าเดือนที่แล้ว <b className="font-head text-rust">{fmt(diff)}</b>
                       </>
-                    )
-                  ) : diff < 0 ? (
-                    <>
-                      รับมากกว่าเดือนที่แล้ว <b className="font-head text-income">{fmt(-diff)}</b> ยอดเยี่ยม!
-                    </>
-                  ) : (
-                    <>
-                      รับน้อยกว่าเดือนที่แล้ว <b className="font-head text-rust">{fmt(diff)}</b>
-                    </>
-                  )}
-                </p>
-              </div>
-            )}
-          </Card>
+                    )}
+                  </p>
+                </div>
+              )}
+            </Card>
 
-          <ul className="mt-4 flex flex-col lg:mt-0 lg:rounded-[22px] lg:bg-card lg:px-5 lg:py-2">
-            {rows.map((r, i) => {
-              const c = catMap.get(r.categoryId)
-              return (
-                <li key={r.categoryId}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenCat(r.categoryId)}
-                    className="-mx-2 flex min-h-[56px] w-[calc(100%+16px)] items-center gap-2.5 rounded-xl px-2 py-2 text-left transition hover:bg-sand/50 sm:gap-3"
-                    aria-label={`${c?.name ?? 'ไม่ระบุหมวด'} ${Math.round((r.total / total) * 100)}% ${fmt(r.total)} ดูรายการ`}
-                  >
-                    <span className="h-4 w-4 shrink-0 rounded-[5px]" style={{ background: colorOf(i) }} aria-hidden />
-                    <span className="min-w-0 flex-1 truncate text-[16px] sm:text-[18px]">{c?.name ?? 'ไม่ระบุหมวด'}</span>
-                    <span className="w-10 shrink-0 text-right text-sm text-muted tabular sm:w-12 sm:text-base">{Math.round((r.total / total) * 100)}%</span>
-                    <span className="min-w-[80px] shrink-0 text-right font-head text-[16px] font-semibold tabular sm:min-w-[96px] sm:text-[18px]">{fmt(r.total)}</span>
-                    <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+            <Card className="mt-4 p-4 lg:mt-0 lg:p-5">
+              <h2 className="mb-2 font-head text-[17px] font-semibold">แยกตามหมวดหมู่</h2>
+              <ul className="flex flex-col divide-y divide-line/60">
+                {rows.map((r, i) => {
+                  const c = catMap.get(r.categoryId)
+                  const pct = Math.round((r.total / total) * 100)
+                  const col = colorOf(i)
+                  return (
+                    <li key={r.categoryId}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenCat(r.categoryId)}
+                        className="-mx-2 flex w-[calc(100%+16px)] flex-col gap-1.5 rounded-xl px-2 py-3 text-left transition hover:bg-sand/45"
+                        aria-label={`${c?.name ?? 'ไม่ระบุหมวด'} ${pct}% ${fmt(r.total)} ดูรายการ`}
+                      >
+                        <span className="flex w-full items-center gap-2.5">
+                          <span className="h-3.5 w-3.5 shrink-0 rounded-[5px]" style={{ background: col }} aria-hidden />
+                          <span className="min-w-0 flex-1 truncate font-head text-[16px] font-medium">{c?.name ?? 'ไม่ระบุหมวด'}</span>
+                          <span className="w-10 shrink-0 text-right text-xs font-medium text-muted tabular">{pct}%</span>
+                          <span className="min-w-[80px] shrink-0 text-right font-head text-[16px] font-semibold tabular">{fmt(r.total)}</span>
+                          <ChevronRight size={17} className="shrink-0 text-muted" aria-hidden />
+                        </span>
+                        <span className="block h-1.5 w-full overflow-hidden rounded-full bg-sand/80" aria-hidden>
+                          <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: col }} />
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </Card>
+          </div>
+        </>
       )}
 
       <Sheet open={openCat != null} onClose={() => setOpenCat(null)} title={`${catMap.get(openCat ?? -1)?.name ?? 'ไม่ระบุหมวด'} · ${monthLabel(month)}`}>

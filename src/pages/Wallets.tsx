@@ -184,28 +184,28 @@ export default function Wallets() {
           <Link
             to="/settings"
             aria-label="ตั้งค่า"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-card text-choco transition active:scale-95 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-line/70 bg-card text-choco shadow-[0_2px_8px_rgba(74,37,17,0.04)] transition active:scale-95 lg:hidden"
           >
             <SettingsIcon size={20} aria-hidden />
           </Link>
           <IconButton label="เพิ่มกระเป๋า" onClick={() => openWallet()} className="h-11 w-11 lg:hidden">
             <Plus size={22} aria-hidden />
           </IconButton>
-          <Button variant="outline" className="hidden min-h-[44px] border-0 px-4 text-[15px] lg:inline-flex" onClick={() => openWallet()}>
+          <Button variant="primary" className="hidden min-h-[44px] px-4 text-[15px] lg:inline-flex" onClick={() => openWallet()}>
             <Plus size={18} aria-hidden /> เพิ่มกระเป๋า
           </Button>
         </div>
       </header>
 
-      <section className="mt-4 flex flex-wrap items-center gap-3 rounded-[26px] bg-choco p-5 text-white sm:flex-nowrap lg:p-5">
+      <section className="hero-choco mt-4 flex flex-wrap items-center gap-3 rounded-[28px] p-5 text-white sm:flex-nowrap lg:p-6">
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] text-white/80 sm:text-[15px]">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
-            <p className="mt-1 truncate font-head text-[clamp(26px,7.5vw,34px)] leading-tight font-bold tabular">{fmt(net)}</p>
+            <p className="text-[14px] text-white/75 sm:text-[15px]">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
+            <p className="mt-1 truncate font-head text-[clamp(28px,7.5vw,38px)] leading-tight font-bold tabular">{fmt(net)}</p>
           </div>
           <button
             type="button"
             onClick={openTransfer}
-            className="flex min-h-[56px] shrink-0 items-center gap-2 rounded-[18px] bg-coin px-4 text-left font-head text-[15px] leading-tight font-semibold text-choco"
+            className="flex min-h-[54px] shrink-0 cursor-pointer items-center gap-2 rounded-[18px] bg-gradient-to-b from-[#F8CF35] to-[#F1BC16] px-4 text-left font-head text-[15px] leading-tight font-semibold text-choco shadow-[0_8px_20px_rgba(245,197,24,0.3)] transition hover:brightness-105 active:scale-[0.98]"
           >
             <ArrowLeftRight size={20} aria-hidden />
             โอนระหว่าง
@@ -226,7 +226,14 @@ export default function Wallets() {
               const active = w.id === sel?.id
               const instCount = installments.filter((i) => i.walletId === w.id).length
               return (
-                <div key={w.id} className={`relative rounded-[22px] border-2 bg-card ${active ? 'border-choco' : 'border-transparent'}`}>
+                <div
+                  key={w.id}
+                  className={`relative rounded-[24px] border-2 bg-card transition-all duration-200 ${
+                    active
+                      ? '-translate-y-0.5 border-choco shadow-[0_12px_28px_rgba(74,37,17,0.12)]'
+                      : 'border-line/70 shadow-[0_4px_16px_rgba(74,37,17,0.04)] hover:-translate-y-0.5 hover:border-squirrel/60'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => setSelected(w.id!)}

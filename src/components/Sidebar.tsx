@@ -2,15 +2,41 @@ import { Link, NavLink } from 'react-router'
 import { ChartPie, CreditCard, House, PiggyBank, Plus, ScanLine, Settings, Wallet, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 
-const ITEMS: { to: string; label: string; Icon: LucideIcon }[] = [
+const MAIN_ITEMS: { to: string; label: string; Icon: LucideIcon }[] = [
   { to: '/', label: 'หน้าหลัก', Icon: House },
-  { to: '/summary', label: 'สรุป', Icon: ChartPie },
+  { to: '/summary', label: 'สรุปภาพรวม', Icon: ChartPie },
   { to: '/budget', label: 'กระปุก & งบ', Icon: PiggyBank },
+]
+
+const MANAGE_ITEMS: { to: string; label: string; Icon: LucideIcon }[] = [
   { to: '/wallets', label: 'กระเป๋าเงิน', Icon: Wallet },
   { to: '/installments', label: 'ผ่อนสินค้า', Icon: CreditCard },
   { to: '/scan', label: 'สแกนสลิป', Icon: ScanLine },
-  { to: '/settings', label: 'ตั้งค่า', Icon: Settings },
 ]
+
+function SidebarLink({ to, label, Icon }: { to: string; label: string; Icon: LucideIcon }) {
+  return (
+    <NavLink
+      to={to}
+      end={to === '/'}
+      className={({ isActive }) =>
+        `group flex min-h-[42px] items-center gap-3 rounded-2xl px-3.5 font-head text-[15px] transition-all ${
+          isActive
+            ? 'bg-gradient-to-r from-[#4A2511] to-[#5E3118] font-semibold text-white shadow-[0_6px_16px_rgba(74,37,17,0.18)]'
+            : 'text-choco/80 hover:bg-sand/70 hover:text-choco'
+        }`
+      }
+    >
+      {({ isActive }) => (
+        <>
+          <Icon size={19} className={isActive ? 'text-coin' : 'text-muted transition group-hover:text-choco'} aria-hidden />
+          <span className="flex-1 truncate">{label}</span>
+          {isActive && <span className="h-1.5 w-1.5 rounded-full bg-coin" aria-hidden />}
+        </>
+      )}
+    </NavLink>
+  )
+}
 
 /** เมนูด้านซ้ายสำหรับจอคอม/โน้ตบุ๊ก (≥1024px) */
 export default function Sidebar() {
@@ -18,46 +44,60 @@ export default function Sidebar() {
   return (
     <aside
       aria-label="เมนูหลัก"
-      className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-cream px-3.5 py-5 text-choco lg:flex"
+      className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line/80 bg-card/90 px-4 py-5 text-choco backdrop-blur-md lg:flex"
     >
-      <Link to="/" className="flex items-center gap-2.5 px-2">
-        <img src="/nubtung-mark.png" alt="" className="h-10 w-10 rounded-full" />
+      <Link to="/" className="flex items-center gap-3 rounded-2xl px-2 py-1 transition hover:bg-sand/40">
+        <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-coin-soft ring-2 ring-coin/40">
+          <img src="/nubtung-mark.png" alt="" className="h-10 w-10 rounded-full" />
+        </span>
         <span>
-          <span className="block font-head text-[20px] leading-none font-bold text-brand">Nubtung</span>
-          <span className="block text-xs text-rust">นับตังค์</span>
+          <span className="block font-head text-[21px] leading-none font-bold tracking-tight text-brand">Nubtung</span>
+          <span className="mt-0.5 block text-xs font-medium text-rust">นับตังค์ · ผู้ช่วยออมเงิน</span>
         </span>
       </Link>
+
       <Link
         to="/add"
-        className="mt-4 flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-squirrel font-head text-[16px] font-semibold text-choco shadow-[0_6px_16px_rgba(232,134,46,0.28)] transition hover:brightness-95 active:scale-[0.98]"
+        className="mt-4 flex min-h-[46px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-[#EE923A] to-[#E37E24] font-head text-[16px] font-semibold text-choco shadow-[0_8px_20px_rgba(232,134,46,0.3)] transition hover:brightness-[1.03] active:scale-[0.98]"
       >
-        <Plus size={20} aria-hidden /> เพิ่มรายการ
+        <Plus size={20} strokeWidth={2.4} aria-hidden /> เพิ่มรายการ
       </Link>
-      <nav className="mt-4 flex flex-1 flex-col gap-0.5 overflow-y-auto">
-        {ITEMS.map(({ to, label, Icon }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/'}
-            className={({ isActive }) =>
-              `flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 font-head text-[15px] transition ${
-                isActive ? 'bg-choco font-semibold text-white' : 'text-choco hover:bg-sand/80'
-              }`
-            }
-          >
-            <Icon size={19} aria-hidden />
-            {label}
-          </NavLink>
-        ))}
+
+      <nav className="mt-5 flex flex-1 flex-col gap-4 overflow-y-auto pr-0.5">
+        <div>
+          <p className="mb-1.5 px-3 font-head text-[11px] font-semibold tracking-wider text-muted/80 uppercase">ภาพรวม</p>
+          <div className="flex flex-col gap-1">
+            {MAIN_ITEMS.map((item) => (
+              <SidebarLink key={item.to} {...item} />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-1.5 px-3 font-head text-[11px] font-semibold tracking-wider text-muted/80 uppercase">จัดการการเงิน</p>
+          <div className="flex flex-col gap-1">
+            {MANAGE_ITEMS.map((item) => (
+              <SidebarLink key={item.to} {...item} />
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-auto pt-2">
+          <SidebarLink to="/settings" label="ตั้งค่า" Icon={Settings} />
+        </div>
       </nav>
+
       {user && (
-        <Link to="/settings" className="mt-3 flex items-center gap-2.5 rounded-2xl px-2.5 py-2.5 transition hover:bg-sand">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-squirrel-soft font-head text-sm font-semibold text-rust">
+        <Link
+          to="/settings"
+          className="mt-3 flex items-center gap-3 rounded-2xl border border-line/70 bg-cream/90 px-3 py-2.5 transition hover:border-squirrel/60 hover:bg-sand/50"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-squirrel-soft to-coin-soft font-head text-sm font-bold text-rust">
             {user.nickname.slice(0, 1)}
           </span>
           <span className="min-w-0">
-            <span className="block truncate font-head text-[15px] font-medium">{user.nickname}</span>
-            <span className="block truncate text-xs text-muted">{user.email}</span>
+            <span className="block truncate font-head text-[14px] font-semibold leading-tight">{user.nickname}</span>
+            <span className="block truncate text-[11px] text-muted">{user.email}</span>
           </span>
         </Link>
       )}

@@ -388,7 +388,7 @@ export default function ScanMulti() {
       </div>
 
       {slips.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:left-60">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-cream/95 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-md lg:left-64">
           <div className="mx-auto w-full max-w-[860px] px-4 md:px-6">
           <div className="flex justify-between text-[15px]">
             <span>

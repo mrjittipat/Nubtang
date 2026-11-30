@@ -5,12 +5,12 @@ import { ChevronLeft, Eye, EyeOff, X } from 'lucide-react'
 type BtnVariant = 'primary' | 'dark' | 'secondary' | 'outline' | 'coin' | 'danger'
 
 const BTN: Record<BtnVariant, string> = {
-  primary: 'bg-squirrel text-choco shadow-[0_8px_20px_rgba(232,134,46,0.28)]',
-  dark: 'bg-choco text-coin',
-  secondary: 'bg-sand text-choco',
-  outline: 'border border-line bg-card text-choco',
-  coin: 'bg-coin text-choco',
-  danger: 'bg-expense text-white',
+  primary: 'bg-gradient-to-b from-[#EE923A] to-[#E37E24] text-choco shadow-[0_8px_20px_rgba(232,134,46,0.3)] hover:brightness-[1.03]',
+  dark: 'bg-gradient-to-b from-[#542B14] to-[#411F0D] text-coin shadow-[0_8px_20px_rgba(74,37,17,0.2)] hover:brightness-110',
+  secondary: 'bg-sand text-choco hover:bg-[#EFE0C5]',
+  outline: 'border border-line bg-card text-choco shadow-[0_2px_8px_rgba(74,37,17,0.04)] hover:bg-sand/50',
+  coin: 'bg-coin text-choco shadow-[0_6px_16px_rgba(245,197,24,0.3)] hover:brightness-[0.98]',
+  danger: 'bg-expense text-white shadow-[0_6px_16px_rgba(192,57,43,0.25)] hover:brightness-105',
 }
 
 export function Button({
@@ -22,7 +22,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[18px] px-5 font-head text-[17px] font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none ${BTN[variant]} ${className}`}
+      className={`inline-flex min-h-[50px] cursor-pointer items-center justify-center gap-2 rounded-[18px] px-5 font-head text-[16px] font-semibold transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none ${BTN[variant]} ${className}`}
       {...rest}
     >
       {children}
@@ -41,7 +41,7 @@ export function IconButton({
       type="button"
       aria-label={label}
       title={label}
-      className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card text-choco transition active:scale-95 ${className}`}
+      className={`inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-line/70 bg-card text-choco shadow-[0_2px_8px_rgba(74,37,17,0.04)] transition hover:bg-sand/60 active:scale-95 ${className}`}
       {...rest}
     >
       {children}
@@ -97,7 +97,7 @@ export function Field({
         id={id}
         aria-invalid={!!error}
         aria-describedby={error ? id + '-err' : undefined}
-        className={`h-[52px] w-full rounded-2xl border bg-card px-4 text-base outline-none placeholder:text-[#86694F] focus:border-squirrel ${
+        className={`h-[50px] w-full rounded-2xl border bg-card px-4 text-base outline-none transition placeholder:text-[#86694F] focus:border-squirrel focus:ring-4 focus:ring-squirrel/15 ${
           error ? 'border-expense' : 'border-line'
         }`}
         {...rest}
@@ -128,7 +128,7 @@ export function PasswordField(props: Omit<Parameters<typeof Field>[0], 'type'> &
           id={id}
           type={show ? 'text' : 'password'}
           aria-invalid={!!error}
-          className={`h-[52px] w-full rounded-2xl border bg-card pr-14 pl-4 text-base outline-none placeholder:text-[#86694F] focus:border-squirrel ${
+          className={`h-[50px] w-full rounded-2xl border bg-card pr-14 pl-4 text-base outline-none transition placeholder:text-[#86694F] focus:border-squirrel focus:ring-4 focus:ring-squirrel/15 ${
             error ? 'border-expense' : 'border-line'
           }`}
           {...rest}
@@ -163,7 +163,7 @@ export function Segmented<T extends string>({
   className?: string
 }) {
   return (
-    <div role="tablist" aria-label={label} className={`flex rounded-[18px] bg-sand p-1 ${className}`}>
+    <div role="tablist" aria-label={label} className={`flex rounded-[18px] border border-line/60 bg-sand/85 p-1 ${className}`}>
       {options.map((o) => {
         const active = o.value === value
         return (
@@ -173,8 +173,8 @@ export function Segmented<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(o.value)}
-            className={`flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-[14px] px-2 font-head text-[16px] font-medium transition ${
-              active ? 'bg-choco text-white' : 'text-choco'
+            className={`flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[14px] px-2 font-head text-[15px] font-medium transition-all ${
+              active ? 'bg-choco text-white shadow-[0_4px_12px_rgba(74,37,17,0.2)]' : 'text-choco/80 hover:text-choco'
             }`}
           >
             {o.label}
@@ -237,14 +237,14 @@ export function Sheet({
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
-      <button type="button" aria-label="ปิด" className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <button type="button" aria-label="ปิด" className="absolute inset-0 bg-night/45 backdrop-blur-[2px]" onClick={onClose} />
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="anim-sheet relative max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[28px] bg-cream px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] text-choco outline-none md:max-w-[520px] md:rounded-[28px] md:px-6 md:pt-5 md:pb-6"
+        className="anim-sheet relative max-h-[90dvh] w-full max-w-[480px] overflow-y-auto rounded-t-[28px] border border-line/60 bg-cream px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom))] text-choco shadow-[0_24px_64px_rgba(42,22,8,0.24)] outline-none md:max-w-[520px] md:rounded-[28px] md:px-6 md:pt-5 md:pb-6"
       >
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line md:hidden" aria-hidden />
         <div className="mb-4 flex items-center justify-between">
@@ -284,7 +284,7 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-[22px] bg-card ${className}`}>{children}</div>
+  return <div className={`rounded-[24px] border border-line/75 bg-card shadow-[0_4px_24px_rgba(74,37,17,0.05)] ${className}`}>{children}</div>
 }
 
 /** select ที่หน้าตาเข้าธีม */
@@ -309,7 +309,7 @@ export function SelectField({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-[52px] w-full rounded-2xl border border-line bg-card px-4 text-base outline-none focus:border-squirrel"
+        className="h-[50px] w-full rounded-2xl border border-line bg-card px-4 text-base outline-none transition focus:border-squirrel focus:ring-4 focus:ring-squirrel/15"
       >
         {children}
       </select>

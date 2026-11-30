@@ -47,29 +47,31 @@ export default function Settings() {
         <h1 className="font-head text-[26px] font-bold lg:text-[28px]">ตั้งค่า</h1>
       </header>
 
-      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
-        <Card className="p-5">
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
+        <div className="hero-choco rounded-[28px] p-5 text-white sm:p-6">
           <div className="flex items-center gap-4">
-            <Mascot size={64} />
+            <span className="rounded-full ring-2 ring-coin/60">
+              <Mascot size={62} />
+            </span>
             <div className="min-w-0">
-              <p className="truncate font-head text-[20px] font-bold text-brand">{user?.nickname}</p>
-              <p className="truncate text-sm text-muted">{user?.email}</p>
+              <p className="truncate font-head text-[22px] font-bold">{user?.nickname}</p>
+              <p className="truncate text-sm text-white/75">{user?.email}</p>
             </div>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-cream p-3.5">
-              <p className="text-xs text-muted">กระเป๋าเงิน</p>
-              <p className="mt-0.5 font-head text-[22px] font-bold tabular">{wallets.length}</p>
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
+              <p className="text-xs text-white/75">กระเป๋าเงิน</p>
+              <p className="mt-0.5 font-head text-[24px] font-bold tabular">{wallets.length}</p>
             </div>
-            <div className="rounded-2xl bg-cream p-3.5">
-              <p className="text-xs text-muted">รายการทั้งหมด</p>
-              <p className="mt-0.5 font-head text-[22px] font-bold tabular">{txs.length}</p>
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
+              <p className="text-xs text-white/75">รายการทั้งหมด</p>
+              <p className="mt-0.5 font-head text-[24px] font-bold tabular">{txs.length}</p>
             </div>
           </div>
-          <p className="mt-4 rounded-2xl bg-sand/70 px-3.5 py-2.5 text-xs leading-relaxed text-muted">
+          <p className="mt-4 rounded-2xl border border-white/10 bg-white/8 px-3.5 py-2.5 text-xs leading-relaxed text-white/80">
             ข้อมูลการเงินทั้งหมดถูกจัดเก็บไว้ในเครื่องนี้เท่านั้น (IndexedDB) ไม่มีการส่งออกไปยังเซิร์ฟเวอร์ภายนอก
           </p>
-        </Card>
+        </div>
 
         <Card className="overflow-hidden">
           <button
