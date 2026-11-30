@@ -42,6 +42,7 @@ export default function Settings() {
   const [accountOpen, setAccountOpen] = useState(false)
   const [editNickname, setEditNickname] = useState('')
   const [editEmail, setEditEmail] = useState('')
+  const [editCurrentPass, setEditCurrentPass] = useState('')
   const [editPassword, setEditPassword] = useState('')
   const [editConfirm, setEditConfirm] = useState('')
   const [accountError, setAccountError] = useState('')
@@ -50,6 +51,7 @@ export default function Settings() {
   function openAccountEditor() {
     setEditNickname(user?.nickname ?? '')
     setEditEmail(user?.email ?? '')
+    setEditCurrentPass('')
     setEditPassword('')
     setEditConfirm('')
     setAccountError('')
@@ -59,6 +61,10 @@ export default function Settings() {
   async function saveAccount(e: FormEvent) {
     e.preventDefault()
     setAccountError('')
+    if (editPassword && !editCurrentPass) {
+      setAccountError('กรุณากรอกรหัสผ่านเดิมเพื่อยืนยันการเปลี่ยนรหัสผ่าน')
+      return
+    }
     if (editPassword && editPassword !== editConfirm) {
       setAccountError('รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน')
       return
@@ -68,6 +74,7 @@ export default function Settings() {
       await updateProfile({
         nickname: editNickname,
         email: editEmail,
+        currentPassword: editPassword ? editCurrentPass : undefined,
         newPassword: editPassword || undefined,
       })
       setAccountOpen(false)
@@ -577,45 +584,57 @@ export default function Settings() {
             value={editEmail}
             onChange={(e) => setEditEmail(e.target.value)}
           />
-          <PasswordField
-            label="รหัสผ่านใหม่ (เว้นว่างถ้าไม่เปลี่ยน)"
-            autoComplete="new-password"
-            placeholder="อย่างน้อย 8 ตัวอักษร"
-            value={editPassword}
-            onChange={(e) => setEditPassword(e.target.value)}
-            after={
-              editPassword ? (
-                <div className="mt-1.5">
-                  <div className="grid grid-cols-4 gap-1.5" aria-hidden>
-                    {[1, 2, 3, 4].map((i) => (
-                      <span
-                        key={i}
-                        className="h-1.5 rounded-full transition-colors"
-                        style={{ background: editPassStrength.score >= i ? editPassStrength.color : '#F0DEC6' }}
-                      />
-                    ))}
-                  </div>
-                  <p className="mt-1 text-xs text-muted" aria-live="polite">
-                    {editPassStrength.label && (
-                      <span className="font-semibold" style={{ color: editPassStrength.score === 3 ? '#8a6d00' : editPassStrength.color }}>
-                        {editPassStrength.label} ·{' '}
-                      </span>
-                    )}
-                    {editPassStrength.hint}
-                  </p>
-                </div>
-              ) : undefined
-            }
-          />
-          {editPassword && (
-            <PasswordField
-              label="ยืนยันรหัสผ่านใหม่"
-              autoComplete="new-password"
-              placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
-              value={editConfirm}
-              onChange={(e) => setEditConfirm(e.target.value)}
-            />
-          )}
+          <div className="mt-1 border-t border-line pt-3">
+            <p className="mb-3 text-xs text-muted">เปลี่ยนรหัสผ่าน (เว้นว่างหากไม่ต้องการเปลี่ยน — ต้องยืนยันด้วยรหัสผ่านเดิม)</p>
+            <div className="flex flex-col gap-3">
+              <PasswordField
+                label="รหัสผ่านเดิม"
+                autoComplete="current-password"
+                placeholder="กรอกรหัสผ่านปัจจุบันเพื่อยืนยัน"
+                value={editCurrentPass}
+                onChange={(e) => setEditCurrentPass(e.target.value)}
+              />
+              <PasswordField
+                label="รหัสผ่านใหม่"
+                autoComplete="new-password"
+                placeholder="อย่างน้อย 8 ตัวอักษร"
+                value={editPassword}
+                onChange={(e) => setEditPassword(e.target.value)}
+                after={
+                  editPassword ? (
+                    <div className="mt-1.5">
+                      <div className="grid grid-cols-4 gap-1.5" aria-hidden>
+                        {[1, 2, 3, 4].map((i) => (
+                          <span
+                            key={i}
+                            className="h-1.5 rounded-full transition-colors"
+                            style={{ background: editPassStrength.score >= i ? editPassStrength.color : '#F0DEC6' }}
+                          />
+                        ))}
+                      </div>
+                      <p className="mt-1 text-xs text-muted" aria-live="polite">
+                        {editPassStrength.label && (
+                          <span className="font-semibold" style={{ color: editPassStrength.score === 3 ? '#8a6d00' : editPassStrength.color }}>
+                            {editPassStrength.label} ·{' '}
+                          </span>
+                        )}
+                        {editPassStrength.hint}
+                      </p>
+                    </div>
+                  ) : undefined
+                }
+              />
+              {editPassword && (
+                <PasswordField
+                  label="ยืนยันรหัสผ่านใหม่"
+                  autoComplete="new-password"
+                  placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
+                  value={editConfirm}
+                  onChange={(e) => setEditConfirm(e.target.value)}
+                />
+              )}
+            </div>
+          </div>
           {accountError && (
             <p role="alert" className="rounded-xl bg-expense-soft px-3 py-2 text-[14px] text-expense">
               {accountError}

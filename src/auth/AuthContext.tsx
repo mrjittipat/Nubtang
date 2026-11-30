@@ -14,7 +14,12 @@ interface AuthValue {
   register: (nickname: string, email: string, password: string) => Promise<User>
   hasAccount: (email: string) => Promise<boolean>
   resetPassword: (email: string, newPassword: string) => Promise<void>
-  updateProfile: (updates: { nickname?: string; email?: string; newPassword?: string }) => Promise<User>
+  updateProfile: (updates: {
+    nickname?: string
+    email?: string
+    currentPassword?: string
+    newPassword?: string
+  }) => Promise<User>
   logout: () => void
 }
 
@@ -108,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const updateProfile = useCallback(
-    async (updates: { nickname?: string; email?: string; newPassword?: string }) => {
+    async (updates: { nickname?: string; email?: string; currentPassword?: string; newPassword?: string }) => {
       if (!user || user.id == null) throw new AuthError('ยังไม่ได้เข้าสู่ระบบ')
       const patch: Partial<User> = {}
 
@@ -129,6 +134,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (updates.newPassword !== undefined && updates.newPassword !== '') {
+        if (!updates.currentPassword) {
+          throw new AuthError('กรุณากรอกรหัสผ่านเดิมเพื่อยืนยันการเปลี่ยนรหัสผ่าน')
+        }
+        const currentHash = await hashPassword(updates.currentPassword, user.salt)
+        if (!safeEqual(currentHash, user.passwordHash)) {
+          throw new AuthError('รหัสผ่านเดิมไม่ถูกต้อง')
+        }
         if (updates.newPassword.length < 8) throw new AuthError('รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร')
         const salt = randomSalt()
         const passwordHash = await hashPassword(updates.newPassword, salt)
