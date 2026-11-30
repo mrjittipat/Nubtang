@@ -34,9 +34,9 @@ function BigAmount({ satang }: { satang: number }) {
   const s = satangToBahtString(Math.abs(satang), 'always')
   const [whole, frac] = s.split('.')
   return (
-    <p className="font-head text-[44px] leading-tight font-bold tabular">
+    <p className="font-head text-[clamp(30px,9vw,44px)] leading-tight font-bold tabular lg:text-[clamp(32px,3.2vw,44px)]">
       {satang < 0 ? '−' : ''}฿{whole}
-      <span className="text-[26px] opacity-80">.{frac}</span>
+      <span className="text-[0.6em] opacity-80">.{frac}</span>
     </p>
   )
 }
@@ -163,7 +163,7 @@ export default function Home() {
 
   return (
     <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-8">
-      <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-8">
+      <div className="lg:grid lg:grid-cols-[minmax(320px,5fr)_minmax(0,6fr)] lg:items-start lg:gap-6 xl:gap-8">
       <div className="lg:sticky lg:top-8">
       <header className="flex items-center gap-3">
         <Mascot size={56} />
@@ -182,31 +182,31 @@ export default function Home() {
       </header>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-1">
-      <section className="rounded-[26px] bg-choco p-5 text-white" aria-label="ภาพรวมเดือนนี้">
-        <div className="flex items-center justify-between">
-          <p className="text-[15px] text-white/80">คงเหลือเดือน {thaiMonth(now)}</p>
-          <Link to="/wallets" className="inline-flex min-h-[36px] items-center gap-0.5 rounded-full bg-white/12 px-3 text-sm">
+      <section className="rounded-[26px] bg-choco p-4 text-white sm:p-5" aria-label="ภาพรวมเดือนนี้">
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate text-[15px] text-white/80">คงเหลือเดือน {thaiMonth(now)}</p>
+          <Link to="/wallets" className="inline-flex min-h-[36px] shrink-0 items-center gap-0.5 rounded-full bg-white/12 px-3 text-sm whitespace-nowrap">
             ทุกกระเป๋า <ChevronRight size={16} aria-hidden />
           </Link>
         </div>
         <BigAmount satang={totals.net} />
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <div className="flex items-center gap-3 rounded-2xl bg-white/8 p-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-income">
-              <ArrowUp size={20} aria-hidden />
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:gap-3 lg:gap-2 xl:gap-3">
+          <div className="flex items-center gap-2 rounded-2xl bg-white/8 p-2.5 sm:gap-3 sm:p-3 lg:gap-2 lg:p-2.5 xl:gap-3 xl:p-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-income sm:h-10 sm:w-10 lg:h-8 lg:w-8 xl:h-10 xl:w-10">
+              <ArrowUp size={18} aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block text-sm text-white/75">รายรับ</span>
-              <span className="block truncate font-head text-[17px] font-semibold tabular">{fmt(totals.income)}</span>
+              <span className="block text-xs text-white/75 sm:text-sm">รายรับ</span>
+              <span className="block truncate font-head text-[15px] font-semibold tabular sm:text-[17px] lg:text-[15px] xl:text-[17px]">{fmt(totals.income)}</span>
             </span>
           </div>
-          <div className="flex items-center gap-3 rounded-2xl bg-white/8 p-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-squirrel text-choco">
-              <ArrowDown size={20} aria-hidden />
+          <div className="flex items-center gap-2 rounded-2xl bg-white/8 p-2.5 sm:gap-3 sm:p-3 lg:gap-2 lg:p-2.5 xl:gap-3 xl:p-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-squirrel text-choco sm:h-10 sm:w-10 lg:h-8 lg:w-8 xl:h-10 xl:w-10">
+              <ArrowDown size={18} aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block text-sm text-white/75">รายจ่าย</span>
-              <span className="block truncate font-head text-[17px] font-semibold tabular">{fmt(totals.expense)}</span>
+              <span className="block text-xs text-white/75 sm:text-sm">รายจ่าย</span>
+              <span className="block truncate font-head text-[15px] font-semibold tabular sm:text-[17px] lg:text-[15px] xl:text-[17px]">{fmt(totals.expense)}</span>
             </span>
           </div>
         </div>

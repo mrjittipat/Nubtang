@@ -95,13 +95,13 @@ export default function Installments() {
         <div>
         <section className="rounded-[26px] bg-choco p-5 text-white">
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <p className="text-[15px] text-white/80">ผ่อนต่อเดือนตอนนี้</p>
-              <p className="font-head text-[28px] font-bold tabular">{fmt(perMonthNow)}</p>
+            <div className="min-w-0">
+              <p className="text-[14px] text-white/80 sm:text-[15px]">ผ่อนต่อเดือนตอนนี้</p>
+              <p className="truncate font-head text-[22px] font-bold tabular sm:text-[28px]">{fmt(perMonthNow)}</p>
             </div>
-            <div>
-              <p className="text-[15px] text-white/80">ยังต้องผ่อนอีก</p>
-              <p className="font-head text-[28px] font-bold tabular">{fmt(owed)}</p>
+            <div className="min-w-0">
+              <p className="text-[14px] text-white/80 sm:text-[15px]">ยังต้องผ่อนอีก</p>
+              <p className="truncate font-head text-[22px] font-bold tabular sm:text-[28px]">{fmt(owed)}</p>
             </div>
           </div>
           <p className="mt-2 text-[14px] text-white/85">
@@ -155,7 +155,7 @@ export default function Installments() {
           </div>
           <div className="mt-3 flex flex-col gap-4">
             <MoneyInput label="ราคาสินค้า" value={price} onChange={setPrice} />
-            <div role="radiogroup" aria-label="จำนวนเดือน" className="grid grid-cols-5 gap-2">
+            <div role="radiogroup" aria-label="จำนวนเดือน" className="grid grid-cols-5 gap-1.5 sm:gap-2">
               {MONTH_CHOICES.map((m) => (
                 <button
                   key={m}
@@ -163,7 +163,7 @@ export default function Installments() {
                   role="radio"
                   aria-checked={months === m}
                   onClick={() => setMonths(m)}
-                  className={`min-h-[48px] rounded-2xl border font-head text-[16px] ${months === m ? 'border-choco bg-choco font-semibold text-white' : 'border-line bg-card'}`}
+                  className={`min-h-[48px] rounded-2xl border font-head text-[14px] whitespace-nowrap sm:text-[16px] ${months === m ? 'border-choco bg-choco font-semibold text-white' : 'border-line bg-card'}`}
                 >
                   {m} ด.
                 </button>
@@ -174,8 +174,8 @@ export default function Installments() {
               value={mode}
               onChange={setMode}
               options={[
-                { value: 'zero', label: 'ผ่อน 0%' },
-                { value: 'interest', label: `ดอกเบี้ย ${rate || 0}%/เดือน` },
+                { value: 'zero', label: <span className="text-[14px] whitespace-nowrap sm:text-[15px]">ผ่อน 0%</span> },
+                { value: 'interest', label: <span className="text-[13px] whitespace-nowrap sm:text-[15px]">ดอกเบี้ย {rate || 0}%/เดือน</span> },
               ]}
             />
             {mode === 'interest' && (
@@ -186,7 +186,7 @@ export default function Installments() {
                 <p className="text-[15px] text-muted">ต้องจ่ายเดือนละ</p>
                 <p className="font-head text-[34px] leading-tight font-bold tabular">{fmt(q.perMonth)}</p>
               </div>
-              <div className="text-right text-[14px] text-muted">
+              <div className="text-left text-[14px] text-muted sm:text-right">
                 <p>
                   {months} งวด · {monthLabelShort(startMonth)} – {monthLabelShort(endMonth)}
                 </p>
@@ -205,7 +205,7 @@ export default function Installments() {
               </div>
             )}
             <Field label="ชื่อสินค้า" placeholder="เช่น แท็บเล็ต" value={name} onChange={(e) => setName(e.target.value)} />
-            <div className="grid grid-cols-[1fr_120px] gap-3">
+            <div className="grid grid-cols-[minmax(0,1fr)_104px] gap-3 sm:grid-cols-[minmax(0,1fr)_120px]">
               <SelectField label="ตัดจากกระเป๋า" value={wid ?? ''} onChange={(v) => setWalletId(Number(v))}>
                 {wallets.map((w) => (
                   <option key={w.id} value={w.id}>

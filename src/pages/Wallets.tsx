@@ -160,10 +160,10 @@ export default function Wallets() {
         }
       />
       <Page>
-        <section className="flex items-center gap-3 rounded-[26px] bg-choco p-5 text-white md:p-6">
+        <section className="flex flex-wrap items-center gap-3 rounded-[26px] bg-choco p-5 text-white sm:flex-nowrap md:p-6">
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] text-white/80">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
-            <p className="mt-1 font-head text-[34px] leading-tight font-bold tabular">{fmt(net)}</p>
+            <p className="text-[14px] text-white/80 sm:text-[15px]">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
+            <p className="mt-1 truncate font-head text-[clamp(26px,7.5vw,34px)] leading-tight font-bold tabular">{fmt(net)}</p>
           </div>
           <button
             type="button"
@@ -200,8 +200,8 @@ export default function Wallets() {
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: st.bg, color: st.fg }}>
                       <Icon name={st.icon} size={22} />
                     </span>
-                    <span className="mt-3 block truncate text-[16px]">{w.name}</span>
-                    <span className={`mt-0.5 block font-head text-[22px] font-bold tabular ${bal < 0 ? 'text-expense' : ''}`}>{fmt(bal)}</span>
+                    <span className="mt-3 block truncate text-[15px] sm:text-[16px]">{w.name}</span>
+                    <span className={`mt-0.5 block truncate font-head text-[19px] font-bold tabular sm:text-[22px] ${bal < 0 ? 'text-expense' : ''}`}>{fmt(bal)}</span>
                     {w.type === 'credit' && !!w.creditLimit && (
                       <span className="mt-2 block">
                         <ProgressBar value={(w.creditLimit + Math.min(0, bal)) / w.creditLimit} color="#2F7A4A" height={6} label="วงเงินคงเหลือ" />

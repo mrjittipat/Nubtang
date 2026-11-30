@@ -118,7 +118,7 @@ export default function Add() {
   })() : display
 
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[520px] flex-col px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-[calc(10px+env(safe-area-inset-bottom))] md:h-[min(100dvh,880px)] md:py-6">
+    <div className="mx-auto flex h-dvh w-full max-w-[520px] flex-col px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-[calc(10px+env(safe-area-inset-bottom))] md:my-auto md:h-[min(100dvh,880px)] md:py-6">
       <header className="flex items-center justify-between">
         <BackButton icon="close" label="ปิด" />
         <h1 className="font-head text-xl font-semibold">{original ? 'แก้ไขรายการ' : 'เพิ่มรายการ'}</h1>

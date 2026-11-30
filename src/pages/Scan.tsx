@@ -113,8 +113,8 @@ export default function Scan() {
         <div className="w-12" />
       </header>
 
-      <div className="flex flex-1 flex-col items-center justify-center px-8 py-6">
-        <div className="relative aspect-[3/4] w-full max-w-[300px]">
+      <div className="flex flex-1 flex-col items-center justify-center px-6 py-4 sm:px-8 sm:py-6">
+        <div className="relative aspect-[3/4] max-h-[46dvh] w-full max-w-[300px] lg:max-h-[52dvh] lg:max-w-[340px]">
           <Corners />
           <div className="absolute inset-4 flex items-center justify-center overflow-hidden rounded-xl">
             {preview ? (

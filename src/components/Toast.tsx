@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
+import { useAuth } from '../auth/AuthContext'
 
 interface ToastItem {
   id: number
@@ -15,6 +16,7 @@ interface ToastApi {
 const Ctx = createContext<ToastApi>({ show: () => {} })
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth()
   const [items, setItems] = useState<ToastItem[]>([])
   const seq = useRef(0)
 
@@ -31,7 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(104px+env(safe-area-inset-bottom))] z-[60] mx-auto flex w-full max-w-[480px] flex-col items-center gap-2 px-4 lg:bottom-8 lg:left-64"
+        className={`pointer-events-none fixed inset-x-0 bottom-[calc(104px+env(safe-area-inset-bottom))] z-[60] mx-auto flex w-full max-w-[480px] flex-col items-center gap-2 px-4 lg:bottom-8 ${user ? 'lg:left-64' : ''}`}
       >
         {items.map((t) => (
           <div

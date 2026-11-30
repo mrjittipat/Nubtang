@@ -79,7 +79,7 @@ export function TxRow({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl">
+    <div className="group relative overflow-hidden rounded-2xl">
       {onDelete && dx !== 0 && (
         <button
           type="button"
@@ -93,7 +93,7 @@ export function TxRow({
         </button>
       )}
       <div
-        className={`relative flex touch-pan-y items-center gap-3 ${surface} ${compact ? 'py-2.5' : 'py-2'} transition-transform`}
+        className={`relative flex touch-pan-y items-center gap-2 rounded-2xl ${surface} ${compact ? 'py-2.5' : 'py-2'} transition-[transform,background-color] lg:px-2 lg:hover:bg-sand/40`}
         style={{ transform: `translateX(${dx}px)`, transitionDuration: start.current ? '0ms' : '180ms' }}
         onPointerDown={down}
         onPointerMove={move}
@@ -116,7 +116,7 @@ export function TxRow({
             <span className="block truncate text-sm text-muted">{sub}</span>
           </span>
           <span className="flex shrink-0 items-center gap-2">
-            {isTransfer && <span className="rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-muted">โอนภายใน</span>}
+            {isTransfer && <span className="hidden rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-muted sm:inline-block">โอนภายใน</span>}
             <span
               className={`font-head text-[17px] font-semibold tabular ${
                 isTransfer ? 'text-muted' : tx.kind === 'income' ? 'text-income' : 'text-expense'
@@ -126,6 +126,17 @@ export function TxRow({
             </span>
           </span>
         </button>
+        {onDelete && (
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`ลบ ${txTitle(tx, cat)}`}
+            title="ลบรายการ"
+            className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted opacity-0 transition hover:bg-expense-soft hover:text-expense focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 lg:inline-flex"
+          >
+            <Trash2 size={18} aria-hidden />
+          </button>
+        )}
       </div>
     </div>
   )

@@ -88,8 +88,8 @@ export function SlipEditor({
   const satang = parseBaht(draft.amount) ?? 0
   return (
     <div>
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <div className="flex gap-1" role="radiogroup" aria-label="ประเภท">
             {(['expense', 'income'] as const).map((k) => (
               <button
@@ -110,7 +110,7 @@ export function SlipEditor({
           <label htmlFor={amountId} className="sr-only">
             จำนวนเงิน (บาท)
           </label>
-          <div className={`mt-1 flex items-center font-head text-[40px] leading-tight font-bold ${draft.kind === 'expense' ? 'text-expense' : 'text-income'}`}>
+          <div className={`mt-1 flex items-center font-head text-[32px] leading-tight font-bold sm:text-[40px] ${draft.kind === 'expense' ? 'text-expense' : 'text-income'}`}>
             <span aria-hidden className="shrink-0 whitespace-nowrap">{draft.kind === 'expense' ? '−' : '+'}฿</span>
             <input
               id={amountId}
@@ -118,7 +118,7 @@ export function SlipEditor({
               value={draft.amount}
               placeholder="0.00"
               onChange={(e) => /^\d*(\.\d{0,2})?$/.test(e.target.value) && onChange({ ...draft, amount: e.target.value })}
-              className="w-full min-w-0 bg-transparent text-[40px] outline-none placeholder:text-expense/40"
+              className="w-full min-w-0 bg-transparent text-[32px] outline-none placeholder:text-expense/40 sm:text-[40px]"
             />
           </div>
           {satang <= 0 && <p className="text-sm text-expense">อ่านยอดเงินไม่ได้ กรอกเองได้เลย</p>}

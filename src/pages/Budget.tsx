@@ -28,9 +28,9 @@ function GoalCard({ goal, dark, onDeposit }: { goal: Goal; dark: boolean; onDepo
         <Icon name={goal.icon} size={22} />
       </span>
       <p className="mt-3 truncate font-head text-[17px] font-semibold">{goal.name}</p>
-      <p className="mt-1 font-head tabular">
-        <span className="text-[22px] font-bold">{fmt(goal.saved)}</span>
-        <span className={`text-sm ${dark ? 'text-white/75' : 'text-muted'}`}> / {fmt(goal.target)}</span>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-1 font-head tabular">
+        <span className="text-[19px] font-bold sm:text-[22px]">{fmt(goal.saved)}</span>
+        <span className={`text-xs whitespace-nowrap sm:text-sm ${dark ? 'text-white/75' : 'text-muted'}`}>/ {fmt(goal.target)}</span>
       </p>
       <div className="mt-2">
         <ProgressBar
@@ -200,10 +200,10 @@ export default function Budget() {
 
   return (
     <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-8">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="font-head text-[30px] font-bold">กระปุก &amp; งบ</h1>
-        <Button variant="outline" className="min-h-[48px] border-0 px-4 text-[16px]" onClick={() => setGoalSheet(true)}>
-          <Plus size={20} aria-hidden /> สร้างเป้าหมาย
+      <header className="flex items-center justify-between gap-2">
+        <h1 className="font-head text-[24px] font-bold whitespace-nowrap sm:text-[30px]">กระปุก &amp; งบ</h1>
+        <Button variant="outline" className="min-h-[44px] shrink-0 border-0 px-3 text-[15px] whitespace-nowrap sm:min-h-[48px] sm:px-4 sm:text-[16px]" onClick={() => setGoalSheet(true)}>
+          <Plus size={18} aria-hidden /> สร้างเป้าหมาย
         </Button>
       </header>
 
@@ -253,13 +253,13 @@ export default function Budget() {
             aria-label={`ซองงบ ${catName(u.budget.categoryId)} ใช้ไป ${fmt(u.used)} จาก ${fmt(u.budget.limit)}${u.nearFull ? ' ใกล้เต็ม' : ''} แตะเพื่อแก้ไข`}
           >
             <span className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2">
-                <span className="font-head text-[17px] font-medium">{catName(u.budget.categoryId)}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="truncate font-head text-[17px] font-medium">{catName(u.budget.categoryId)}</span>
                 {u.nearFull && (
-                  <span className="rounded-full bg-expense-soft px-2.5 py-0.5 text-[13px] font-semibold text-expense">{u.ratio >= 1 ? 'เกินงบ' : 'ใกล้เต็ม'}</span>
+                  <span className="shrink-0 rounded-full bg-expense-soft px-2.5 py-0.5 text-[13px] font-semibold text-expense">{u.ratio >= 1 ? 'เกินงบ' : 'ใกล้เต็ม'}</span>
                 )}
               </span>
-              <span className="tabular">
+              <span className="shrink-0 tabular">
                 <b className="font-head font-semibold">{fmt(u.used)}</b>
                 <span className="text-muted"> / {fmt(u.budget.limit)}</span>
               </span>

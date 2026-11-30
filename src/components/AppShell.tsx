@@ -9,7 +9,7 @@ import Sidebar from './Sidebar'
  */
 export function Frame({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
   return (
-    <div className={`flex min-h-dvh w-full flex-col overflow-x-hidden ${dark ? 'bg-night text-white' : 'bg-cream text-choco'}`}>{children}</div>
+    <div className={`flex min-h-dvh w-full flex-col overflow-x-clip ${dark ? 'bg-night text-white' : 'bg-cream text-choco'}`}>{children}</div>
   )
 }
 
@@ -21,7 +21,7 @@ export function Frame({ children, dark = false }: { children: ReactNode; dark?: 
  */
 export function AuthFrame({ children, aside = true }: { children: ReactNode; aside?: boolean }) {
   return (
-    <div className={`min-h-dvh w-full overflow-x-hidden bg-cream text-choco ${aside ? 'lg:grid lg:grid-cols-2' : ''}`}>
+    <div className={`min-h-dvh w-full overflow-x-clip bg-cream text-choco ${aside ? 'lg:grid lg:grid-cols-2' : ''}`}>
       {aside && (
         <aside className="hidden flex-col items-center justify-center border-r border-line bg-cream p-12 text-center lg:flex">
           <img src="/nubtung-logo.png" alt="Nubtung นับตังค์" className="w-[min(360px,70%)]" />
@@ -68,7 +68,7 @@ const Fallback = (
  */
 export default function AppShell({ tabs = true, dark = false }: { tabs?: boolean; dark?: boolean }) {
   return (
-    <div className={`min-h-dvh w-full overflow-x-hidden ${dark ? 'bg-night text-white' : 'bg-cream text-choco'}`}>
+    <div className={`min-h-dvh w-full overflow-x-clip ${dark ? 'bg-night text-white' : 'bg-cream text-choco'}`}>
       <Sidebar />
       <div className="flex min-h-dvh min-w-0 flex-col lg:pl-64">
         <main className={`min-w-0 flex-1 ${tabs ? 'pb-[calc(96px+env(safe-area-inset-bottom))] lg:pb-10' : ''}`}>

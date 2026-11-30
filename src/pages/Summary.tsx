@@ -115,14 +115,14 @@ export default function Summary() {
                   <button
                     type="button"
                     onClick={() => setOpenCat(r.categoryId)}
-                    className="flex min-h-[56px] w-full items-center gap-3 py-2 text-left"
+                    className="-mx-2 flex min-h-[56px] w-[calc(100%+16px)] items-center gap-2.5 rounded-xl px-2 py-2 text-left transition hover:bg-sand/50 sm:gap-3"
                     aria-label={`${c?.name ?? 'ไม่ระบุหมวด'} ${Math.round((r.total / total) * 100)}% ${fmt(r.total)} ดูรายการ`}
                   >
                     <span className="h-4 w-4 shrink-0 rounded-[5px]" style={{ background: colorOf(i) }} aria-hidden />
-                    <span className="min-w-0 flex-1 truncate text-[18px]">{c?.name ?? 'ไม่ระบุหมวด'}</span>
-                    <span className="w-12 text-right text-muted tabular">{Math.round((r.total / total) * 100)}%</span>
-                    <span className="w-24 text-right font-head text-[18px] font-semibold tabular">{fmt(r.total)}</span>
-                    <ChevronRight size={18} className="text-muted" aria-hidden />
+                    <span className="min-w-0 flex-1 truncate text-[16px] sm:text-[18px]">{c?.name ?? 'ไม่ระบุหมวด'}</span>
+                    <span className="w-10 shrink-0 text-right text-sm text-muted tabular sm:w-12 sm:text-base">{Math.round((r.total / total) * 100)}%</span>
+                    <span className="min-w-[80px] shrink-0 text-right font-head text-[16px] font-semibold tabular sm:min-w-[96px] sm:text-[18px]">{fmt(r.total)}</span>
+                    <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
                   </button>
                 </li>
               )

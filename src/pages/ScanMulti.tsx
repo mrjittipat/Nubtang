@@ -223,7 +223,7 @@ export default function ScanMulti() {
             <Card className="mt-4 p-4">
               <p className="font-head font-semibold">ช่วงวันที่ของรูป</p>
               <p className="text-sm text-muted">ใช้วันที่ของไฟล์ (lastModified) กรองรูปก่อนสแกน</p>
-              <div className="mt-3 grid grid-cols-2 gap-3">
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="text-sm">
                   ตั้งแต่
                   <input type="date" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} className="mt-1 h-12 w-full rounded-2xl border border-line bg-card px-3" />
@@ -424,7 +424,7 @@ export default function ScanMulti() {
       </Sheet>
 
       <Sheet open={rangeOpen} onClose={() => setRangeOpen(false)} title="เปลี่ยนช่วงวันที่">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="text-sm">
             ตั้งแต่
             <input type="date" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} className="mt-1 h-12 w-full rounded-2xl border border-line bg-card px-3" />
