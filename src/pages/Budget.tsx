@@ -10,8 +10,10 @@ import { WALLET_STYLE } from '../db/defaults'
 import { defaultWalletId } from '../db/useTxActions'
 import { addMonths, daysInMonth, monthKey, startOfDay, dateInMonth, thaiDate } from '../lib/date'
 import { fmt, parseBaht, satangToBahtString } from '../lib/money'
+import { triggerCoinBurst } from '../lib/celebrate'
 import { GOAL_ICONS, Icon } from '../components/Icon'
 import { MoneyInput } from '../components/MoneyInput'
+import { usePrivacy } from '../components/PrivacyContext'
 import { Button, Card, EmptyState, Field, Mascot, ProgressBar, Segmented, SelectField, Sheet } from '../components/ui'
 import { useToast } from '../components/Toast'
 import type { Bill, Budget as BudgetT, Goal } from '../db/types'
@@ -45,6 +47,7 @@ function GoalCard({
   onDrop: (e: DragEvent<HTMLDivElement>) => void
 }) {
   const today = startOfDay(Date.now())
+  const { maskCls } = usePrivacy()
   const hasTarget = goal.target > 0
   const daysLeft = hasTarget && goal.deadline ? Math.max(0, Math.ceil((goal.deadline - today) / DAY)) : 0
   const plan = hasTarget ? goalPlan(goal.target, goal.saved, daysLeft) : null
@@ -106,7 +109,7 @@ function GoalCard({
         </div>
       </div>
       <p className="mt-3 truncate font-head text-[17px] font-semibold">{goal.name}</p>
-      <p className="mt-1 flex flex-wrap items-baseline gap-x-1 font-head tabular">
+      <p className={`mt-1 flex flex-wrap items-baseline gap-x-1 font-head tabular ${maskCls}`}>
         <span className="text-[19px] font-bold sm:text-[22px]">{fmt(goal.saved)}</span>
         {hasTarget && <span className={`text-xs whitespace-nowrap sm:text-sm ${dark ? 'text-white/75' : 'text-muted'}`}>/ {fmt(goal.target)}</span>}
       </p>
@@ -143,6 +146,7 @@ function GoalCard({
 export default function Budget() {
   const uid = useUserId()
   const toast = useToast()
+  const { maskCls } = usePrivacy()
   const txs = useTransactions()
   const cats = useCategories()
   const wallets = useWallets()
@@ -358,6 +362,7 @@ export default function Budget() {
     })
     const goalRef = depositGoal
     const reached = depositGoal.target > 0 && nextSaved >= depositGoal.target
+    triggerCoinBurst(reached ? 'big' : 'normal')
     setDepositGoal(null)
     setDepAmt('')
     toast.show(
@@ -527,7 +532,7 @@ export default function Budget() {
                       <span className="truncate text-sm font-medium">{w.name}</span>
                       {hasMoney && <GripVertical size={14} className="shrink-0 text-muted/60" aria-hidden />}
                     </div>
-                    <p className={`truncate font-head text-[16px] leading-tight font-bold tabular sm:text-[17px] ${bal < 0 ? 'text-expense' : ''}`}>{fmt(bal)}</p>
+                    <p className={`truncate font-head text-[16px] leading-tight font-bold tabular sm:text-[17px] ${bal < 0 ? 'text-expense' : ''} ${maskCls}`}>{fmt(bal)}</p>
                     <span
                       className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] leading-none font-medium whitespace-nowrap ${
                         hasMoney ? 'bg-income-soft text-income' : 'bg-sand text-muted'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Download, Lock, LogOut, Pencil, Plus, ShieldCheck, Tag, Trash2 } from 'lucide-react'
+import { Download, Eye, EyeOff, Lock, LogOut, Pencil, Plus, ShieldCheck, Tag, Trash2, Volume2, VolumeX } from 'lucide-react'
 import { db } from '../db/db'
 import { useAuth, useUserId } from '../auth/AuthContext'
 import { hasPin, removePin, setPin, setPinUnlocked, verifyPin } from '../auth/pin'
@@ -11,8 +11,10 @@ import { ensureUserDefaults } from '../db/seed'
 import type { Category, CategoryKind } from '../db/types'
 import { dayKey } from '../lib/date'
 import { downloadText, toCsv } from '../lib/csv'
+import { isSoundEnabled, playSound, setSoundEnabled } from '../lib/celebrate'
 import { Page } from '../components/AppShell'
 import { ICONS, Icon } from '../components/Icon'
+import { usePrivacy } from '../components/PrivacyContext'
 import { BackButton, Button, Card, Field, Mascot, Segmented, Sheet } from '../components/ui'
 import { useToast } from '../components/Toast'
 
@@ -31,7 +33,16 @@ export default function Settings() {
   const cats = useCategories()
   const catMap = useCategoryMap()
   const txs = useTransactions()
+  const { hidden: privacyHidden, toggle: togglePrivacy } = usePrivacy()
+  const [soundOn, setSoundOn] = useState(() => isSoundEnabled())
   const [clearOpen, setClearOpen] = useState(false)
+
+  function toggleSound() {
+    const next = !soundOn
+    setSoundEnabled(next)
+    setSoundOn(next)
+    if (next) playSound('coin')
+  }
 
   // ---- จัดการหมวดหมู่ ----
   const [catManagerOpen, setCatManagerOpen] = useState(false)
@@ -198,6 +209,48 @@ export default function Settings() {
                 <span className="block text-xs text-muted">เพิ่ม แก้ไข หรือลบหมวดหมู่รายรับ-รายจ่าย พร้อมเลือกสีและไอคอน</span>
               </span>
             </button>
+
+            <div className="flex min-h-[64px] items-center gap-3.5 border-b border-line px-5 py-3">
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${soundOn ? 'bg-coin-soft text-choco' : 'bg-sand text-muted'}`}>
+                {soundOn ? <Volume2 size={20} aria-hidden /> : <VolumeX size={20} aria-hidden />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-head text-[16px] font-semibold">เสียงเอฟเฟกต์เหรียญ</p>
+                <p className="text-xs text-muted">{soundOn ? 'เปิดอยู่ · มีเสียงกรุ๊งกริ๊งเมื่อหยอดกระปุกหรือจดเงิน' : 'ปิดเสียงเอฟเฟกต์ทั้งหมด'}</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={soundOn}
+                onClick={toggleSound}
+                className={`min-h-[38px] shrink-0 cursor-pointer rounded-xl px-3.5 font-head text-sm font-semibold transition ${
+                  soundOn ? 'bg-choco text-coin' : 'bg-sand text-muted'
+                }`}
+              >
+                {soundOn ? 'เปิดอยู่' : 'ปิดอยู่'}
+              </button>
+            </div>
+
+            <div className="flex min-h-[64px] items-center gap-3.5 border-b border-line px-5 py-3">
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${privacyHidden ? 'bg-choco text-coin' : 'bg-sand text-choco'}`}>
+                {privacyHidden ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-head text-[16px] font-semibold">โหมดซ่อนยอดเงิน</p>
+                <p className="text-xs text-muted">{privacyHidden ? 'กำลังเบลอตัวเลขยอดเงินเพื่อความเป็นส่วนตัว' : 'แสดงยอดเงินปกติ (กดสลับจากหน้าหลักได้ด้วย)'}</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={privacyHidden}
+                onClick={togglePrivacy}
+                className={`min-h-[38px] shrink-0 cursor-pointer rounded-xl px-3.5 font-head text-sm font-semibold transition ${
+                  privacyHidden ? 'bg-choco text-coin' : 'bg-sand text-muted'
+                }`}
+              >
+                {privacyHidden ? 'ซ่อนอยู่' : 'แสดงปกติ'}
+              </button>
+            </div>
 
             <div className="flex min-h-[64px] items-center gap-3.5 px-5 py-3">
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${pinEnabled ? 'bg-income-soft text-income' : 'bg-coin-soft text-choco'}`}>

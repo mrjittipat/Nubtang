@@ -9,6 +9,7 @@ import { Icon } from '../components/Icon'
 import { BackButton, Button, IconButton, Segmented, Sheet } from '../components/ui'
 import { useToast } from '../components/Toast'
 import { parseBaht, satangToBahtString } from '../lib/money'
+import { playSound } from '../lib/celebrate'
 import { hhmm, relativeDayLabel, toLocalInput } from '../lib/date'
 import type { Transaction } from '../db/types'
 
@@ -98,6 +99,7 @@ export default function Add() {
     }
     if (original) await db.transactions.put({ ...data, id: original.id })
     else await db.transactions.add(data)
+    playSound('coin')
     toast.show(original ? 'แก้ไขรายการแล้ว' : `บันทึกแล้ว · ${selectedCat?.name ?? ''}`)
     if (window.history.length > 1) nav(-1)
     else nav('/')

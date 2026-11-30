@@ -4,6 +4,8 @@ import AppShell, { AuthFrame, Frame } from './components/AppShell'
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { hasPin, isPinUnlocked, setPinUnlocked } from './auth/pin'
 import { PinLock } from './components/PinLock'
+import { CoinBurst } from './components/CoinBurst'
+import { PrivacyProvider } from './components/PrivacyContext'
 import { ToastProvider } from './components/Toast'
 import { Mascot } from './components/ui'
 import Welcome from './pages/Welcome'
@@ -73,8 +75,10 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <ToastProvider>
-          <Suspense fallback={<Loading />}>
+        <PrivacyProvider>
+          <ToastProvider>
+            <CoinBurst />
+            <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/welcome" element={<GuestOnly><Welcome /></GuestOnly>} />
             <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
@@ -96,8 +100,9 @@ export default function App() {
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-          </Suspense>
-        </ToastProvider>
+            </Suspense>
+          </ToastProvider>
+        </PrivacyProvider>
       </AuthProvider>
     </BrowserRouter>
   )

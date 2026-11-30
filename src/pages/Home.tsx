@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowDown, ArrowUp, Bell, ChevronRight, Mic, ScanLine, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, ChevronRight, Eye, EyeOff, Mic, ScanLine, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth, useUserId } from '../auth/AuthContext'
 import { db } from '../db/db'
@@ -10,6 +10,8 @@ import { defaultWalletId, useTxActions } from '../db/useTxActions'
 import { dayKey, greeting, monthKey, relativeDayLabel, startOfDay, thaiDate, thaiMonth } from '../lib/date'
 import { fmt, satangToBahtString } from '../lib/money'
 import { parseQuickEntry } from '../lib/quickEntry'
+import { playSound } from '../lib/celebrate'
+import { usePrivacy } from '../components/PrivacyContext'
 import { useToast } from '../components/Toast'
 import { EmptyState, IconButton, Mascot, ProgressBar } from '../components/ui'
 import { TxRow } from '../components/TxRow'
@@ -30,11 +32,11 @@ function getSpeech(): (new () => SpeechRec) | null {
   return ((w.SpeechRecognition ?? w.webkitSpeechRecognition) as new () => SpeechRec) ?? null
 }
 
-function BigAmount({ satang }: { satang: number }) {
+function BigAmount({ satang, className = '' }: { satang: number; className?: string }) {
   const s = satangToBahtString(Math.abs(satang), 'always')
   const [whole, frac] = s.split('.')
   return (
-    <p className="font-head text-[clamp(30px,9vw,44px)] leading-tight font-bold tabular lg:text-[clamp(32px,3.2vw,44px)]">
+    <p className={`font-head text-[clamp(30px,9vw,44px)] leading-tight font-bold tabular lg:text-[clamp(32px,3.2vw,44px)] ${className}`}>
       {satang < 0 ? '−' : ''}฿{whole}
       <span className="text-[0.6em] opacity-80">.{frac}</span>
     </p>
@@ -45,6 +47,7 @@ export default function Home() {
   const { user } = useAuth()
   const uid = useUserId()
   const toast = useToast()
+  const { hidden, toggle: togglePrivacy, maskCls } = usePrivacy()
   const txsRaw = useTransactionsRaw()
   const txs = useMemo(() => txsRaw ?? [], [txsRaw])
   const wallets = useWallets()
@@ -112,6 +115,7 @@ export default function Home() {
       source: 'quick',
     })) as number
     setText('')
+    playSound('coin')
     toast.show(`บันทึกแล้ว · ${q.name} ${fmt(q.amount)}`, {
       actionLabel: 'เลิกทำ',
       onAction: () => void db.transactions.delete(id),
@@ -193,12 +197,46 @@ export default function Home() {
     return g
   }, [filteredTxs, showAll, hasQueryOrFilter])
 
+  // น้องกระรอกโต้ตอบ (แตะแล้วพูดแซว/ให้กำลังใจตามข้อมูลจริง)
+  const [coachIdx, setCoachIdx] = useState<number | null>(null)
+  const [bouncing, setBouncing] = useState(false)
+  const coachLines = useMemo(() => {
+    const lines: string[] = []
+    const todayStart = startOfDay(now)
+    const todayExp = txs.filter((t) => t.kind === 'expense' && t.date >= todayStart).reduce((a, t) => a + t.amount, 0)
+    if (todayExp === 0) lines.push('วันนี้ยังไม่ได้เสียเงินเลย เก่งมาก! ลองแบ่งไปหยอดกระปุกไหม')
+    else lines.push(`วันนี้ใช้ไปแล้ว ${fmt(todayExp)} ค่อย ๆ ดูงบกันนะ`)
+    if (daily) {
+      if (daily.leftToday >= 0) lines.push(`วันนี้ยังเหลืองบใช้อีก ${fmt(daily.leftToday)} สบาย ๆ เลย!`)
+      else lines.push(`วันนี้ใช้เกินงบไป ${fmt(-daily.leftToday)} พรุ่งนี้ค่อยเบา ๆ มือนะ`)
+    }
+    if (totals.net > 0) lines.push(`เดือนนี้ยังมีเงินเหลือ ${fmt(totals.net)} น้องกระรอกภูมิใจมาก!`)
+    else if (totals.expense > 0) lines.push('เดือนนี้รายจ่ายแซงรายรับแล้ว ลองเช็กสรุปดูว่าหนักหมวดไหนนะ')
+    lines.push('รู้ไหม? พิมพ์ "กาแฟ 65" ในช่องจดด่วนแล้วกด Enter บันทึกได้ใน 3 วิ!')
+    lines.push('ลากกระเป๋าเงินไปวางบนกระปุกในหน้ากระปุก & งบ เพื่อหยอดเงินได้ด้วยนะ!')
+    return lines
+  }, [txs, now, daily, totals])
+
+  function pokeMascot() {
+    playSound('pop')
+    setBouncing(false)
+    requestAnimationFrame(() => setBouncing(true))
+    setCoachIdx((cur) => (cur == null ? 0 : (cur + 1) % coachLines.length))
+  }
+
   return (
     <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-7">
       <header className="flex items-center gap-3">
-        <span className="rounded-full ring-2 ring-coin/45">
+        <button
+          type="button"
+          onClick={pokeMascot}
+          aria-label="แตะน้องกระรอกเพื่อฟังคำแนะนำ"
+          title="แตะน้องกระรอกดูสิ!"
+          className={`cursor-pointer rounded-full ring-2 ring-coin/55 transition hover:scale-105 active:scale-95 ${bouncing ? 'anim-mascot-bounce' : ''}`}
+          onAnimationEnd={() => setBouncing(false)}
+        >
           <Mascot size={52} />
-        </span>
+        </button>
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted">{greeting()}</p>
           <p className="truncate font-head text-[24px] leading-tight font-bold text-brand">{user?.nickname ?? 'Nubtung'}</p>
@@ -216,11 +254,41 @@ export default function Home() {
         </IconButton>
       </header>
 
+      {coachIdx != null && (
+        <div
+          role="status"
+          className="anim-toast mt-3 flex items-center justify-between gap-3 rounded-2xl border border-coin/60 bg-coin-soft/80 px-4 py-2.5 text-sm text-choco shadow-[0_4px_16px_rgba(245,197,24,0.18)]"
+        >
+          <p className="flex-1 leading-snug">
+            <b className="font-head font-semibold text-brand">น้องกระรอก:</b> {coachLines[coachIdx]}
+          </p>
+          <button
+            type="button"
+            aria-label="ปิดข้อความน้องกระรอก"
+            onClick={() => setCoachIdx(null)}
+            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-choco/10"
+          >
+            <X size={15} aria-hidden />
+          </button>
+        </div>
+      )}
+
       <div className="mt-5 grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="hero-choco flex flex-col justify-between rounded-[28px] p-5 text-white sm:p-6" aria-label="ภาพรวมเดือนนี้">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <p className="truncate text-[14px] font-medium text-white/75">คงเหลือเดือน {thaiMonth(now)}</p>
+              <div className="flex min-w-0 items-center gap-2">
+                <p className="truncate text-[14px] font-medium text-white/75">คงเหลือเดือน {thaiMonth(now)}</p>
+                <button
+                  type="button"
+                  onClick={togglePrivacy}
+                  aria-label={hidden ? 'แสดงยอดเงิน' : 'ซ่อนยอดเงิน'}
+                  title={hidden ? 'แสดงยอดเงิน' : 'ซ่อนยอดเงิน'}
+                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/12 text-white/85 transition hover:bg-white/20"
+                >
+                  {hidden ? <EyeOff size={15} aria-hidden /> : <Eye size={15} aria-hidden />}
+                </button>
+              </div>
               <Link
                 to="/wallets"
                 className="inline-flex min-h-[34px] shrink-0 items-center gap-0.5 rounded-full border border-white/15 bg-white/10 px-3 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 whitespace-nowrap"
@@ -229,7 +297,7 @@ export default function Home() {
               </Link>
             </div>
             <div className="mt-1">
-              <BigAmount satang={totals.net} />
+              <BigAmount satang={totals.net} className={maskCls} />
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
@@ -239,7 +307,7 @@ export default function Home() {
               </span>
               <span className="min-w-0">
                 <span className="block text-xs text-white/75">รายรับ</span>
-                <span className="block truncate font-head text-[16px] font-semibold tabular sm:text-[18px]">{fmt(totals.income)}</span>
+                <span className={`block truncate font-head text-[16px] font-semibold tabular sm:text-[18px] ${maskCls}`}>{fmt(totals.income)}</span>
               </span>
             </div>
             <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur-sm">
@@ -248,7 +316,7 @@ export default function Home() {
               </span>
               <span className="min-w-0">
                 <span className="block text-xs text-white/75">รายจ่าย</span>
-                <span className="block truncate font-head text-[16px] font-semibold tabular sm:text-[18px]">{fmt(totals.expense)}</span>
+                <span className={`block truncate font-head text-[16px] font-semibold tabular sm:text-[18px] ${maskCls}`}>{fmt(totals.expense)}</span>
               </span>
             </div>
           </div>
@@ -258,9 +326,9 @@ export default function Home() {
           <section className="hero-coin flex flex-col justify-between rounded-[28px] p-5 text-choco sm:p-6" aria-label="งบวันนี้">
             <div className="flex items-baseline justify-between gap-2">
               <p className="font-head text-[16px] font-semibold">{daily.leftToday >= 0 ? 'วันนี้ใช้ได้อีก' : 'วันนี้ใช้เกินงบ'}</p>
-              <span className="rounded-full bg-choco/10 px-2.5 py-0.5 text-xs font-medium">งบวันละ {fmt(daily.perDay)}</span>
+              <span className={`rounded-full bg-choco/10 px-2.5 py-0.5 text-xs font-medium ${maskCls}`}>งบวันละ {fmt(daily.perDay)}</span>
             </div>
-            <p className="my-2 font-head text-[36px] leading-tight font-bold tabular">{fmt(Math.abs(daily.leftToday))}</p>
+            <p className={`my-2 font-head text-[36px] leading-tight font-bold tabular ${maskCls}`}>{fmt(Math.abs(daily.leftToday))}</p>
             <div>
               <ProgressBar
                 value={daily.perDay > 0 ? Math.max(0, daily.leftToday) / daily.perDay : 0}

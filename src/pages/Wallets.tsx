@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronRight, Pencil, Plus, Settings as SettingsIcon } from 'lucide-react'
+import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronRight, Eye, EyeOff, Pencil, Plus, Settings as SettingsIcon } from 'lucide-react'
 import { db } from '../db/db'
 import { useUserId } from '../auth/AuthContext'
 import { useCategories, useCategoryMap, useTransactions, useWalletMap, useWallets } from '../db/hooks'
@@ -9,8 +9,10 @@ import { netWorth, walletBalances } from '../db/calc'
 import { WALLET_STYLE } from '../db/defaults'
 import { useTxActions } from '../db/useTxActions'
 import { fmt, parseBaht, satangToBahtString } from '../lib/money'
+import { triggerCoinBurst } from '../lib/celebrate'
 import { Icon } from '../components/Icon'
 import { MoneyInput } from '../components/MoneyInput'
+import { usePrivacy } from '../components/PrivacyContext'
 import { Button, Card, EmptyState, Field, IconButton, ProgressBar, Segmented, SelectField, Sheet } from '../components/ui'
 import { TxRow } from '../components/TxRow'
 import { useToast } from '../components/Toast'
@@ -22,6 +24,7 @@ const TYPES: WalletType[] = ['cash', 'bank', 'ewallet', 'credit']
 export default function Wallets() {
   const uid = useUserId()
   const toast = useToast()
+  const { hidden, toggle: togglePrivacy, maskCls } = usePrivacy()
   const wallets = useWallets()
   const walletMap = useWalletMap()
   const cats = useCategories()
@@ -165,6 +168,7 @@ export default function Wallets() {
       source: 'manual',
     })) as number
     setAdjOpen(false)
+    if (adjKind === 'income') triggerCoinBurst('normal')
     toast.show(
       adjKind === 'income'
         ? `เพิ่มเงิน ${fmt(amount)} เข้า ${sel.name} แล้ว (${adjNote.trim()})`
@@ -199,8 +203,19 @@ export default function Wallets() {
 
       <section className="hero-choco mt-4 flex flex-wrap items-center gap-3 rounded-[28px] p-5 text-white sm:flex-nowrap lg:p-6">
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] text-white/75 sm:text-[15px]">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
-            <p className="mt-1 truncate font-head text-[clamp(28px,7.5vw,38px)] leading-tight font-bold tabular">{fmt(net)}</p>
+            <div className="flex items-center gap-2">
+              <p className="text-[14px] text-white/75 sm:text-[15px]">เงินทั้งหมดสุทธิ (หักหนี้บัตรแล้ว)</p>
+              <button
+                type="button"
+                onClick={togglePrivacy}
+                aria-label={hidden ? 'แสดงยอดเงิน' : 'ซ่อนยอดเงิน'}
+                title={hidden ? 'แสดงยอดเงิน' : 'ซ่อนยอดเงิน'}
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-white/12 text-white/85 transition hover:bg-white/20"
+              >
+                {hidden ? <EyeOff size={15} aria-hidden /> : <Eye size={15} aria-hidden />}
+              </button>
+            </div>
+            <p className={`mt-1 truncate font-head text-[clamp(28px,7.5vw,38px)] leading-tight font-bold tabular ${maskCls}`}>{fmt(net)}</p>
           </div>
           <button
             type="button"
@@ -245,7 +260,7 @@ export default function Wallets() {
                       <Icon name={st.icon} size={22} />
                     </span>
                     <span className="mt-3 block truncate text-[15px] sm:text-[16px]">{w.name}</span>
-                    <span className={`mt-0.5 block truncate font-head text-[19px] font-bold tabular sm:text-[22px] ${bal < 0 ? 'text-expense' : ''}`}>{fmt(bal)}</span>
+                    <span className={`mt-0.5 block truncate font-head text-[19px] font-bold tabular sm:text-[22px] ${bal < 0 ? 'text-expense' : ''} ${maskCls}`}>{fmt(bal)}</span>
                     {w.type === 'credit' && !!w.creditLimit && (
                       <span className="mt-2 block">
                         <ProgressBar value={(w.creditLimit + Math.min(0, bal)) / w.creditLimit} color="#2F7A4A" height={6} label="วงเงินคงเหลือ" />
