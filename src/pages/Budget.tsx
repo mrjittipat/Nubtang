@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type DragEvent } from 'react'
+import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CalendarDays, Plus, PiggyBank as PiggyIcon } from 'lucide-react'
+import { ArrowDownToLine, CalendarDays, GripVertical, Plus, PiggyBank as PiggyIcon } from 'lucide-react'
 import { db } from '../db/db'
 import { useUserId } from '../auth/AuthContext'
 import { useCategories, useTransactions, useWallets } from '../db/hooks'
-import { budgetUsage, goalPlan } from '../db/calc'
+import { budgetUsage, goalPlan, walletBalances } from '../db/calc'
+import { WALLET_STYLE } from '../db/defaults'
 import { defaultWalletId } from '../db/useTxActions'
 import { addMonths, daysInMonth, monthKey, startOfDay, dateInMonth } from '../lib/date'
 import { fmt, parseBaht, satangToBahtString } from '../lib/money'
@@ -17,13 +19,51 @@ import { Page } from '../components/AppShell'
 
 const DAY = 86400000
 
-function GoalCard({ goal, dark, onDeposit }: { goal: Goal; dark: boolean; onDeposit: () => void }) {
+function GoalCard({
+  goal,
+  dark,
+  onDeposit,
+  dragging,
+  dragOver,
+  dragWalletName,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+}: {
+  goal: Goal
+  dark: boolean
+  onDeposit: () => void
+  dragging: boolean
+  dragOver: boolean
+  dragWalletName?: string
+  onDragOver: (e: DragEvent<HTMLDivElement>) => void
+  onDragLeave: (e: DragEvent<HTMLDivElement>) => void
+  onDrop: (e: DragEvent<HTMLDivElement>) => void
+}) {
   const today = startOfDay(Date.now())
   const daysLeft = goal.deadline ? Math.max(0, Math.ceil((goal.deadline - today) / DAY)) : 0
   const plan = goalPlan(goal.target, goal.saved, daysLeft)
   const done = goal.saved >= goal.target
   return (
-    <div className={`flex flex-col rounded-[24px] p-4 ${dark ? 'bg-choco text-white' : 'bg-card text-choco'}`}>
+    <div
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+      className={`relative flex flex-col rounded-[24px] p-4 transition ${dark ? 'bg-choco text-white' : 'bg-card text-choco'} ${
+        dragOver
+          ? 'scale-[1.02] ring-4 ring-squirrel'
+          : dragging
+            ? 'ring-2 ring-dashed ring-squirrel/70'
+            : ''
+      }`}
+    >
+      {dragOver && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 rounded-[24px] bg-choco/85 px-3 text-center text-white">
+          <ArrowDownToLine size={28} className="text-coin" aria-hidden />
+          <p className="font-head text-[15px] font-semibold">วางเพื่อย้ายเงินเข้ากระปุก</p>
+          {dragWalletName && <p className="text-xs text-white/80">จาก {dragWalletName}</p>}
+        </div>
+      )}
       <span className={`flex h-11 w-11 items-center justify-center rounded-2xl text-choco ${dark ? 'bg-coin' : 'bg-coin-soft'}`}>
         <Icon name={goal.icon} size={22} />
       </span>
@@ -80,7 +120,13 @@ export default function Budget() {
   }, [uid, month])
 
   const usage = useMemo(() => budgetUsage(budgets, txs, month), [budgets, txs, month])
+  const balances = useMemo(() => walletBalances(wallets, txs), [wallets, txs])
   const daysLeft = daysInMonth(month) - new Date(now).getDate() + 1
+
+  // ---- ลากวางจากกระเป๋าเข้ากระปุก ----
+  const [draggingWalletId, setDraggingWalletId] = useState<number | null>(null)
+  const [dropGoalId, setDropGoalId] = useState<number | null>(null)
+  const draggingWallet = wallets.find((w) => w.id === draggingWalletId)
 
   // ---- กระปุก ----
   const [goalSheet, setGoalSheet] = useState(false)
@@ -103,15 +149,63 @@ export default function Budget() {
   }
 
   const [depositGoal, setDepositGoal] = useState<Goal | null>(null)
+  const [depositWalletId, setDepositWalletId] = useState<number | ''>('')
   const [depAmt, setDepAmt] = useState('')
+  const fundedWallets = wallets.filter((w) => w.type !== 'credit' && (balances.get(w.id!) ?? 0) > 0)
+  const selectedDepositWallet = depositWalletId !== '' ? wallets.find((w) => w.id === depositWalletId) : undefined
+  const selectedDepositBalance = selectedDepositWallet ? (balances.get(selectedDepositWallet.id!) ?? 0) : null
+
+  function openDeposit(g: Goal, walletId?: number) {
+    const defaultFrom = walletId ?? fundedWallets[0]?.id ?? ''
+    setDepositGoal(g)
+    setDepositWalletId(defaultFrom)
+    setDepAmt('')
+  }
+
   async function deposit() {
     const amt = parseBaht(depAmt) ?? 0
     if (!depositGoal || amt <= 0) return
-    await db.goals.update(depositGoal.id!, { saved: depositGoal.saved + amt })
-    const reached = depositGoal.saved + amt >= depositGoal.target
+    if (selectedDepositWallet && selectedDepositBalance != null && amt > selectedDepositBalance) {
+      toast.show(`ยอดเงินใน ${selectedDepositWallet.name} ไม่พอ (คงเหลือ ${fmt(selectedDepositBalance)})`, { tone: 'error' })
+      return
+    }
+    const prevSaved = depositGoal.saved
+    const nextSaved = prevSaved + amt
+    let txId: number | undefined
+    await db.transaction('rw', db.goals, db.transactions, async () => {
+      await db.goals.update(depositGoal.id!, { saved: nextSaved })
+      if (selectedDepositWallet) {
+        txId = (await db.transactions.add({
+          userId: uid,
+          kind: 'transfer',
+          amount: amt,
+          walletId: selectedDepositWallet.id!,
+          note: `หยอดกระปุก · ${depositGoal.name}`,
+          date: Date.now(),
+          source: 'manual',
+        })) as number
+      }
+    })
+    const goalRef = depositGoal
+    const reached = nextSaved >= depositGoal.target
     setDepositGoal(null)
     setDepAmt('')
-    toast.show(reached ? `ถึงเป้า ${depositGoal.name} แล้ว เก่งมาก!` : `หยอด ${fmt(amt)} ลงกระปุกแล้ว`)
+    toast.show(
+      reached
+        ? `ถึงเป้า ${goalRef.name} แล้ว เก่งมาก!`
+        : selectedDepositWallet
+          ? `ย้าย ${fmt(amt)} จาก ${selectedDepositWallet.name} เข้า ${goalRef.name} แล้ว`
+          : `หยอด ${fmt(amt)} ลงกระปุกแล้ว`,
+      {
+        actionLabel: 'เลิกทำ',
+        onAction: () => {
+          void db.transaction('rw', db.goals, db.transactions, async () => {
+            await db.goals.update(goalRef.id!, { saved: prevSaved })
+            if (txId != null) await db.transactions.delete(txId)
+          })
+        },
+      },
+    )
   }
   async function deleteGoal() {
     if (!depositGoal) return
@@ -207,7 +301,75 @@ export default function Budget() {
         </Button>
       </header>
 
-      <h2 className="mt-4 mb-3 font-head text-[19px] font-semibold">กระปุกออมเงิน</h2>
+      <section className="mt-4" aria-label="กระเป๋าเงินของคุณ">
+        <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-head text-[19px] font-semibold">กระเป๋าเงินของคุณ</h2>
+          <p className="text-xs text-muted sm:text-sm">
+            {goals && goals.length > 0 && fundedWallets.length > 0
+              ? 'ลากกระเป๋าที่มีเงินไปวางบนกระปุกออมเงินได้เลย'
+              : 'แสดงยอดคงเหลือแต่ละกระเป๋า'}
+          </p>
+        </div>
+        {wallets.length === 0 ? (
+          <Card className="p-4 text-center text-sm text-muted">
+            ยังไม่มีกระเป๋าเงิน{' '}
+            <Link to="/wallets" className="font-head font-semibold text-rust underline underline-offset-4">
+              ไปเพิ่มกระเป๋าเงิน
+            </Link>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+            {wallets.map((w) => {
+              const st = WALLET_STYLE[w.type]
+              const bal = balances.get(w.id!) ?? 0
+              const hasMoney = w.type !== 'credit' && bal > 0
+              const isDragging = draggingWalletId === w.id
+              return (
+                <div
+                  key={w.id}
+                  draggable={hasMoney}
+                  onDragStart={(e) => {
+                    if (!hasMoney) return
+                    e.dataTransfer.setData('text/plain', String(w.id))
+                    e.dataTransfer.effectAllowed = 'move'
+                    setDraggingWalletId(w.id!)
+                  }}
+                  onDragEnd={() => {
+                    setDraggingWalletId(null)
+                    setDropGoalId(null)
+                  }}
+                  className={`flex items-center gap-2.5 rounded-[20px] border bg-card p-3 transition select-none ${
+                    hasMoney
+                      ? 'cursor-grab border-line hover:border-squirrel hover:shadow-sm active:cursor-grabbing'
+                      : 'border-transparent opacity-65'
+                  } ${isDragging ? 'scale-[0.97] opacity-50' : ''}`}
+                  title={hasMoney ? `ลาก ${w.name} ไปวางบนกระปุกเพื่อย้ายเงิน` : 'กระเป๋านี้ไม่มีเงินให้ย้ายเข้ากระปุก'}
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ background: st.bg, color: st.fg }}>
+                    <Icon name={st.icon} size={20} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-sm font-medium">{w.name}</span>
+                    </div>
+                    <p className={`truncate font-head text-[17px] leading-tight font-bold tabular ${bal < 0 ? 'text-expense' : ''}`}>{fmt(bal)}</p>
+                    <span
+                      className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                        hasMoney ? 'bg-income-soft text-income' : 'bg-sand text-muted'
+                      }`}
+                    >
+                      {hasMoney ? 'มีเงิน · ลากได้' : w.type === 'credit' ? 'บัตรเครดิต' : 'ไม่มีเงิน'}
+                    </span>
+                  </div>
+                  {hasMoney && <GripVertical size={16} className="shrink-0 text-muted/60" aria-hidden />}
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </section>
+
+      <h2 className="mt-5 mb-3 font-head text-[19px] font-semibold">กระปุกออมเงิน</h2>
       {goals && goals.length === 0 ? (
         <Card>
           <EmptyState
@@ -227,10 +389,28 @@ export default function Budget() {
               key={g.id}
               goal={g}
               dark={i % 2 === 0}
-              onDeposit={() => {
-                setDepositGoal(g)
-                setDepAmt('')
+              dragging={draggingWalletId != null}
+              dragOver={dropGoalId === g.id}
+              dragWalletName={draggingWallet?.name}
+              onDragOver={(e) => {
+                if (draggingWalletId == null) return
+                e.preventDefault()
+                e.dataTransfer.dropEffect = 'move'
+                if (dropGoalId !== g.id) setDropGoalId(g.id!)
               }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  setDropGoalId((cur) => (cur === g.id ? null : cur))
+                }
+              }}
+              onDrop={(e) => {
+                e.preventDefault()
+                const wid = Number(e.dataTransfer.getData('text/plain')) || draggingWalletId
+                setDraggingWalletId(null)
+                setDropGoalId(null)
+                if (wid) openDeposit(g, wid)
+              }}
+              onDeposit={() => openDeposit(g)}
             />
           ))}
         </div>
@@ -344,6 +524,23 @@ export default function Budget() {
       {/* ชีตหยอดเงิน */}
       <Sheet open={depositGoal != null} onClose={() => setDepositGoal(null)} title={`หยอดเงิน · ${depositGoal?.name ?? ''}`}>
         <div className="flex flex-col gap-4">
+          <SelectField
+            label="ย้ายเงินจากกระเป๋า"
+            value={depositWalletId}
+            onChange={(v) => setDepositWalletId(v === '' ? '' : Number(v))}
+          >
+            {fundedWallets.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name} (คงเหลือ {fmt(balances.get(w.id!) ?? 0)})
+              </option>
+            ))}
+            <option value="">ไม่ตัดจากกระเป๋า (บันทึกยอดออมอย่างเดียว)</option>
+          </SelectField>
+          {selectedDepositWallet && selectedDepositBalance != null && (
+            <p className="-mt-2 text-xs text-muted">
+              ยอดคงเหลือใน {selectedDepositWallet.name}: <b className="font-head text-choco">{fmt(selectedDepositBalance)}</b> (ไม่นับเป็นรายจ่าย)
+            </p>
+          )}
           <MoneyInput label="จำนวนเงิน" value={depAmt} onChange={setDepAmt} autoFocus />
           <div className="flex gap-2">
             {[20, 50, 100, 500].map((v) => (
@@ -351,9 +548,18 @@ export default function Budget() {
                 ฿{v}
               </button>
             ))}
+            {selectedDepositBalance != null && selectedDepositBalance > 0 && (
+              <button
+                type="button"
+                onClick={() => setDepAmt(satangToBahtString(selectedDepositBalance, 'auto').replace(/,/g, ''))}
+                className="min-h-[44px] rounded-2xl bg-coin-soft px-3 font-head text-sm font-semibold text-choco"
+              >
+                ทั้งหมด
+              </button>
+            )}
           </div>
           <Button variant="dark" onClick={deposit} disabled={(parseBaht(depAmt) ?? 0) <= 0}>
-            หยอดลงกระปุก
+            {selectedDepositWallet ? `ย้ายเงินจาก ${selectedDepositWallet.name} เข้ากระปุก` : 'หยอดลงกระปุก'}
           </Button>
           <button type="button" onClick={deleteGoal} className="min-h-[44px] text-expense">
             ลบกระปุกนี้
