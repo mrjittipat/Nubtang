@@ -163,8 +163,7 @@ export default function Home() {
 
   return (
     <Page className="pt-[calc(16px+env(safe-area-inset-top))] lg:pt-6">
-      <div className="lg:grid lg:grid-cols-[minmax(340px,5fr)_minmax(0,6fr)] lg:items-start lg:gap-6 xl:gap-8">
-      <div className="lg:sticky lg:top-6">
+      <div>
       <header className="flex items-center gap-3">
         <Mascot size={56} />
         <div className="min-w-0 flex-1">
@@ -181,7 +180,7 @@ export default function Home() {
         </IconButton>
       </header>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-1">
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
       <section className="rounded-[26px] bg-choco p-4 text-white sm:p-5" aria-label="ภาพรวมเดือนนี้">
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-[15px] text-white/80">คงเหลือเดือน {thaiMonth(now)}</p>
@@ -261,7 +260,7 @@ export default function Home() {
       </form>
       </div>
 
-      <section className="mt-5 lg:mt-0 lg:rounded-[24px] lg:bg-card lg:p-5" aria-label="รายการล่าสุด">
+      <section className="mt-5 lg:rounded-[24px] lg:bg-card lg:p-5" aria-label="รายการล่าสุด">
         {txsRaw && txs.length === 0 && (
           <EmptyState title="ยังไม่มีรายการเลย" text={'ลองพิมพ์ "ข้าวมันไก่ 50" ในช่องจดด่วน หรือกดปุ่ม + เพิ่มรายการ'} />
         )}
@@ -291,7 +290,6 @@ export default function Home() {
           </div>
         ))}
       </section>
-      </div>
     </Page>
   )
 }
