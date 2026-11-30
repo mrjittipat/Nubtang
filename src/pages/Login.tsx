@@ -5,28 +5,6 @@ import { BackButton, Button, Field, Mascot, PasswordField } from '../components/
 import { ForgotPasswordSheet } from '../components/ForgotPasswordSheet'
 import { useToast } from '../components/Toast'
 
-export function SocialButtons({ caption }: { caption: string }) {
-  const toast = useToast()
-  const demo = () => toast.show('ยังไม่เปิดใช้ในเดโม')
-  return (
-    <>
-      <div className="my-3 flex items-center gap-3 text-sm text-muted">
-        <span className="h-px flex-1 bg-line" />
-        {caption}
-        <span className="h-px flex-1 bg-line" />
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Button variant="outline" className="min-h-[46px]" onClick={demo}>
-          Google
-        </Button>
-        <Button variant="outline" className="min-h-[46px]" onClick={demo}>
-          LINE
-        </Button>
-      </div>
-    </>
-  )
-}
-
 export default function Login() {
   const { login } = useAuth()
   const nav = useNavigate()

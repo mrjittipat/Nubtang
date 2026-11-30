@@ -1,3 +1,5 @@
+export type OtpPurpose = 'reset' | 'register'
+
 export interface RequestOtpResult {
   mode: 'email' | 'demo'
   expiresIn: number
@@ -13,13 +15,13 @@ export class OtpError extends Error {
   }
 }
 
-export async function requestPasswordOtp(email: string): Promise<RequestOtpResult> {
+export async function requestEmailOtp(email: string, purpose: OtpPurpose = 'reset'): Promise<RequestOtpResult> {
   let res: Response
   try {
     res = await fetch('/api/auth/request-otp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, purpose }),
     })
   } catch {
     throw new OtpError('เชื่อมต่อเซิร์ฟเวอร์ส่ง OTP ไม่ได้ กรุณาตรวจสอบว่าเปิดระบบหลังบ้านแล้ว')
@@ -44,13 +46,13 @@ export async function requestPasswordOtp(email: string): Promise<RequestOtpResul
   }
 }
 
-export async function verifyPasswordOtp(email: string, code: string): Promise<void> {
+export async function verifyEmailOtp(email: string, code: string, purpose: OtpPurpose = 'reset'): Promise<void> {
   let res: Response
   try {
     res = await fetch('/api/auth/verify-otp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, code }),
+      body: JSON.stringify({ email, code, purpose }),
     })
   } catch {
     throw new OtpError('เชื่อมต่อเซิร์ฟเวอร์ตรวจสอบ OTP ไม่ได้ กรุณาลองใหม่อีกครั้ง')
@@ -66,4 +68,12 @@ export async function verifyPasswordOtp(email: string, code: string): Promise<vo
   if (!res.ok || !data.ok) {
     throw new OtpError(data.error || 'รหัส OTP ไม่ถูกต้อง')
   }
+}
+
+export function requestPasswordOtp(email: string): Promise<RequestOtpResult> {
+  return requestEmailOtp(email, 'reset')
+}
+
+export function verifyPasswordOtp(email: string, code: string): Promise<void> {
+  return verifyEmailOtp(email, code, 'reset')
 }
