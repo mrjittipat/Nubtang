@@ -4,40 +4,69 @@ import { ChevronsUp, Sparkles } from 'lucide-react'
 import { Mascot } from '../components/ui'
 import { triggerCoinBurst } from '../lib/celebrate'
 
-const PULL_THRESHOLD = 88
-const MAX_PULL = 124
+const DEFAULT_TARGET_DIST = 198
 
 export default function Welcome() {
   const nav = useNavigate()
-  const [pullY, setPullY] = useState(0)
-  const [dragging, setDragging] = useState(false)
-  const [launching, setLaunching] = useState(false)
+  const targetRef = useRef<HTMLDivElement>(null)
+  const coinBaseRef = useRef<HTMLDivElement>(null)
+  const targetDistRef = useRef(DEFAULT_TARGET_DIST)
   const startYRef = useRef<number | null>(null)
 
-  const progress = Math.min(1, pullY / PULL_THRESHOLD)
-  const ready = pullY >= PULL_THRESHOLD
+  const [pullY, setPullY] = useState(0)
+  const [dragging, setDragging] = useState(false)
+  const [phase, setPhase] = useState<'idle' | 'snapping' | 'warping'>('idle')
+  const [warpOrigin, setWarpOrigin] = useState<{ x: number; y: number } | null>(null)
+
+  function measureDistance(): { dist: number; targetX: number; targetY: number } {
+    const tRect = targetRef.current?.getBoundingClientRect()
+    const cRect = coinBaseRef.current?.getBoundingClientRect()
+    if (!tRect || !cRect) {
+      return { dist: DEFAULT_TARGET_DIST, targetX: window.innerWidth / 2, targetY: window.innerHeight * 0.25 }
+    }
+    const targetX = tRect.left + tRect.width / 2
+    const targetY = tRect.top + tRect.height / 2
+    const coinY = cRect.top + cRect.height / 2
+    const dist = Math.max(120, Math.round(coinY - targetY))
+    targetDistRef.current = dist
+    return { dist, targetX, targetY }
+  }
+
+  const threshold = Math.round(targetDistRef.current * 0.68)
+  const progress = Math.min(1, pullY / threshold)
+  const ready = pullY >= threshold
+  const locked = phase !== 'idle'
 
   function launchToLogin() {
-    if (launching) return
-    setLaunching(true)
-    setPullY(MAX_PULL + 32)
+    if (locked) return
+    const { dist, targetX, targetY } = measureDistance()
+    // ดูดเหรียญขึ้นไปลงตรงกลางวงกลมเป้าพอดี
+    setPhase('snapping')
+    setPullY(dist)
     triggerCoinBurst('normal')
+    // หลังเหรียญเข้าเป้า เริ่มเอฟเฟกต์วาร์ปสีเหลืองขยายเต็มจอแล้วเข้าหน้า Login
+    window.setTimeout(() => {
+      setWarpOrigin({ x: targetX, y: targetY })
+      setPhase('warping')
+    }, 170)
     window.setTimeout(() => {
       nav('/login')
-    }, 320)
+    }, 560)
   }
 
   function onCoinDown(e: PointerEvent<HTMLDivElement>) {
-    if (launching) return
+    if (locked) return
+    measureDistance()
     e.currentTarget.setPointerCapture(e.pointerId)
     startYRef.current = e.clientY
     setDragging(true)
   }
 
   function onCoinMove(e: PointerEvent<HTMLDivElement>) {
-    if (startYRef.current == null || launching) return
+    if (startYRef.current == null || locked) return
+    const dist = targetDistRef.current
     const raw = Math.max(0, startYRef.current - e.clientY)
-    const clamped = raw <= MAX_PULL ? raw : MAX_PULL + (raw - MAX_PULL) * 0.25
+    const clamped = raw <= dist ? raw : dist + (raw - dist) * 0.18
     setPullY(clamped)
   }
 
@@ -45,31 +74,40 @@ export default function Welcome() {
     if (startYRef.current == null) return
     startYRef.current = null
     setDragging(false)
-    if (pullY >= PULL_THRESHOLD) launchToLogin()
+    if (pullY >= threshold) launchToLogin()
     else setPullY(0)
   }
 
   return (
     <div className="flex flex-1 flex-col items-center px-6 pt-[calc(24px+env(safe-area-inset-top))] pb-[calc(20px+env(safe-area-inset-bottom))] md:px-10 md:py-7">
       <div className="flex w-full flex-1 flex-col items-center justify-center text-center select-none">
-        {/* ช่องรับเหรียญด้านบน */}
-        <div
-          className={`flex h-16 w-16 items-center justify-center rounded-full border-2 border-dashed transition-all duration-200 ${
-            ready
-              ? 'border-squirrel bg-coin-soft shadow-[0_0_28px_rgba(245,197,24,0.6)]'
-              : 'border-line bg-cream/90'
-          }`}
-          style={{ transform: `scale(${1 + progress * 0.16})` }}
-        >
-          {ready ? (
-            <Sparkles size={24} className="text-rust" aria-hidden />
-          ) : (
-            <ChevronsUp size={22} className="animate-bounce text-squirrel" aria-hidden />
+        {/* ช่องรับเหรียญด้านบน (เป้าที่เหรียญจะขึ้นไปลงตรงกลางพอดี) */}
+        <div className="relative flex items-center justify-center">
+          {locked && (
+            <span
+              aria-hidden
+              className="anim-ring-shockwave pointer-events-none absolute h-20 w-20 rounded-full border-4 border-coin bg-coin/30"
+            />
           )}
+          <div
+            ref={targetRef}
+            className={`relative z-10 flex h-18 w-18 items-center justify-center rounded-full border-2 border-dashed transition-all duration-200 ${
+              ready || locked
+                ? 'border-squirrel bg-coin-soft shadow-[0_0_32px_rgba(245,197,24,0.7)]'
+                : 'border-line bg-cream/90'
+            }`}
+            style={{ transform: `scale(${locked ? 1.12 : 1 + progress * 0.12})` }}
+          >
+            {ready || locked ? (
+              <Sparkles size={24} className="text-rust" aria-hidden />
+            ) : (
+              <ChevronsUp size={22} className="animate-bounce text-squirrel" aria-hidden />
+            )}
+          </div>
         </div>
 
-        <p className={`mt-2 font-head text-[14px] font-semibold transition-colors ${ready ? 'text-rust' : 'text-muted'}`}>
-          {launching ? 'กำลังพาไปหน้าเข้าสู่ระบบ…' : ready ? 'ปล่อยเหรียญเพื่อเข้าสู่ระบบ!' : 'ดึงเหรียญจากกระรอกขึ้นเพื่อเข้าสู่ระบบ'}
+        <p className={`mt-2.5 font-head text-[14px] font-semibold transition-colors ${ready || locked ? 'text-rust' : 'text-muted'}`}>
+          {locked ? 'วาร์ปเข้าสู่ระบบ…' : ready ? 'ปล่อยเหรียญเพื่อวาร์ปเข้าสู่ระบบ!' : 'ดึงเหรียญจากกระรอกขึ้นไปที่วงกลมด้านบน'}
         </p>
 
         {/* เส้นรางดึงเหรียญ */}
@@ -77,8 +115,8 @@ export default function Welcome() {
           <div
             className="absolute inset-x-0 bottom-0 rounded-full bg-gradient-to-t from-squirrel to-coin"
             style={{
-              height: `${Math.round(progress * 100)}%`,
-              transition: dragging ? 'none' : 'height 380ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+              height: `${locked ? 100 : Math.round(progress * 100)}%`,
+              transition: dragging ? 'none' : 'height 300ms cubic-bezier(0.34, 1.56, 0.64, 1)',
             }}
           />
         </div>
@@ -93,6 +131,9 @@ export default function Welcome() {
           >
             <Mascot size={160} className="drop-shadow-[0_12px_24px_rgba(74,37,17,0.14)]" />
           </div>
+
+          {/* จุดอ้างอิงตำแหน่งเหรียญเริ่มต้นเพื่อคำนวณระยะขึ้นตรงเป้าเป๊ะ ๆ */}
+          <div ref={coinBaseRef} className="pointer-events-none absolute bottom-[18px] h-16 w-16" aria-hidden />
 
           <div
             role="slider"
@@ -112,22 +153,21 @@ export default function Welcome() {
               }
             }}
             style={{
-              transform: `translate3d(0, ${-pullY}px, 0) scale(${launching ? 1.28 : 1 + progress * 0.16}) rotate(${progress * 18}deg)`,
-              opacity: launching ? 0 : 1,
+              transform: `translate3d(0, ${-pullY}px, 0) scale(${phase === 'warping' ? 1.25 : locked ? 1.05 : 1 + progress * 0.14}) rotate(${locked ? 360 : progress * 20}deg)`,
               transition: dragging
                 ? 'none'
-                : launching
-                  ? 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease-out'
+                : locked
+                  ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)'
                   : 'transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1)',
             }}
             className={`absolute bottom-[18px] z-20 flex h-16 w-16 cursor-grab touch-none items-center justify-center rounded-full active:cursor-grabbing ${
-              !dragging && !launching ? 'anim-coin-float' : ''
+              !dragging && !locked ? 'anim-coin-float' : ''
             }`}
           >
             <span
-              className="flex h-16 w-16 items-center justify-center rounded-full ring-4 ring-coin/40"
+              className="flex h-16 w-16 items-center justify-center rounded-full ring-4 ring-coin/45"
               style={{
-                boxShadow: ready ? '0 0 34px rgba(245,197,24,0.88)' : '0 8px 22px rgba(201,138,0,0.45)',
+                boxShadow: ready || locked ? '0 0 36px rgba(245,197,24,0.95)' : '0 8px 22px rgba(201,138,0,0.45)',
               }}
             >
               <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden>
@@ -174,6 +214,22 @@ export default function Welcome() {
           </button>
         </p>
       </div>
+
+      {/* เอฟเฟกต์วาร์ปสีเหลืองทองขยายจากจุดเป้าหมายเต็มหน้าจอ */}
+      {phase === 'warping' && warpOrigin && (
+        <div
+          aria-hidden
+          style={{
+            left: warpOrigin.x,
+            top: warpOrigin.y,
+            width: '260vmax',
+            height: '260vmax',
+            background:
+              'radial-gradient(circle, #FFF8C9 0%, #F5C518 28%, #E8862E 68%, rgba(232,134,46,0.95) 100%)',
+          }}
+          className="anim-gold-warp pointer-events-none fixed z-[90] rounded-full"
+        />
+      )}
     </div>
   )
 }

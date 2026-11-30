@@ -194,6 +194,32 @@
   }
 }
 
+@keyframes gold-warp {
+  0% {
+    transform: translate(-50%, -50%) scale(0.05);
+    opacity: 0.95;
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0.98;
+  }
+}
+
+@keyframes ring-shockwave {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
 .anim-toast {
   animation: toast-in 0.2s ease-out;
 }
@@ -215,6 +241,12 @@
 .anim-coin-float {
   animation: coin-float 2.1s ease-in-out infinite;
 }
+.anim-gold-warp {
+  animation: gold-warp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.anim-ring-shockwave {
+  animation: ring-shockwave 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .anim-toast,
@@ -223,7 +255,9 @@
   .anim-mascot-bounce,
   .anim-page-in,
   .anim-login-reveal,
-  .anim-coin-float {
+  .anim-coin-float,
+  .anim-gold-warp,
+  .anim-ring-shockwave {
     animation: none;
   }
   .hero-choco::after,
