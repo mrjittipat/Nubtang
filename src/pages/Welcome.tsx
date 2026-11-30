@@ -3,11 +3,11 @@ import { Mascot } from '../components/ui'
 
 export default function Welcome() {
   return (
-    <div className="flex flex-1 flex-col items-center px-6 pt-[calc(48px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))] md:px-10 md:py-12">
+    <div className="flex flex-1 flex-col items-center px-6 pt-[calc(28px+env(safe-area-inset-top))] pb-[calc(20px+env(safe-area-inset-bottom))] md:px-10 md:py-8">
       {/* มือถือ/แท็บเล็ต: แสดงโลโก้และคำอธิบายด้านบน (จอคอมย้ายไปฝั่งซ้ายใน AuthFrame) */}
-      <div className="mb-8 flex flex-1 flex-col items-center justify-center lg:hidden">
-        <img src="/nubtung-logo.png" alt="Nubtung นับตังค์" width={300} height={300} className="w-[min(78vw,320px)]" />
-        <p className="mt-8 max-w-[300px] text-center text-[18px] leading-relaxed text-muted">
+      <div className="mb-6 flex flex-1 flex-col items-center justify-center lg:hidden">
+        <img src="/nubtung-logo.png" alt="Nubtung นับตังค์" width={300} height={300} className="w-[min(64vw,260px)] max-h-[34dvh] object-contain" />
+        <p className="mt-5 max-w-[300px] text-center text-[17px] leading-relaxed text-muted">
           จดรายรับรายจ่ายง่าย ๆ แค่ 3 วินาที
           <br />
           ให้น้องกระรอกช่วยนับทุกบาท

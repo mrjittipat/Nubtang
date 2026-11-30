@@ -21,33 +21,33 @@ export function Frame({ children, dark = false }: { children: ReactNode; dark?: 
  */
 export function AuthFrame({ children, aside = true }: { children: ReactNode; aside?: boolean }) {
   return (
-    <div className={`min-h-dvh w-full overflow-x-clip bg-cream text-choco ${aside ? 'lg:grid lg:grid-cols-2' : ''}`}>
+    <div className={`min-h-dvh w-full overflow-x-clip bg-cream text-choco ${aside ? 'lg:grid lg:h-dvh lg:grid-cols-2 lg:overflow-hidden' : ''}`}>
       {aside && (
-        <aside className="hidden flex-col items-center justify-center border-r border-line bg-cream p-12 text-center lg:flex">
-          <img src="/nubtung-logo.png" alt="Nubtung นับตังค์" className="w-[min(360px,70%)]" />
-          <p className="mt-6 max-w-[420px] text-xl leading-relaxed text-muted">
+        <aside className="hidden flex-col items-center justify-center border-r border-line bg-cream p-6 text-center lg:flex xl:p-10">
+          <img src="/nubtung-logo.png" alt="Nubtung นับตังค์" className="w-[clamp(160px,26dvh,300px)]" />
+          <p className="mt-[clamp(12px,2dvh,24px)] max-w-[420px] text-[clamp(15px,2.2dvh,20px)] leading-relaxed text-muted">
             จดรายรับรายจ่ายง่าย ๆ แค่ 3 วินาที
             <br />
             ให้น้องกระรอกช่วยนับทุกบาท
           </p>
-          <ul className="mt-8 grid w-full max-w-[420px] gap-3 text-left">
+          <ul className="mt-[clamp(14px,2.5dvh,28px)] grid w-full max-w-[400px] gap-2 text-left xl:gap-3">
             {[
               { Icon: HandCoins, t: 'จดด่วนแค่พิมพ์ "ข้าวมันไก่ 50"' },
               { Icon: ScanLine, t: 'สแกนสลิปแล้วกรอกยอดให้อัตโนมัติ' },
               { Icon: Wallet, t: 'ข้อมูลเก็บในเครื่องคุณเท่านั้น' },
             ].map(({ Icon, t }) => (
-              <li key={t} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-squirrel-soft text-rust">
-                  <Icon size={20} aria-hidden />
+              <li key={t} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-3.5 py-2 xl:px-4 xl:py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-squirrel-soft text-rust xl:h-10 xl:w-10">
+                  <Icon size={19} aria-hidden />
                 </span>
-                <span className="font-head text-[16px] font-medium">{t}</span>
+                <span className="font-head text-[15px] font-medium xl:text-[16px]">{t}</span>
               </li>
             ))}
           </ul>
         </aside>
       )}
-      <div className="flex min-h-dvh flex-col md:items-center md:justify-center md:bg-sand md:p-8">
-        <div className="flex w-full flex-1 flex-col bg-cream md:max-w-[480px] md:flex-none md:rounded-[32px] md:shadow-[0_20px_60px_rgba(74,37,17,0.12)]">
+      <div className="flex min-h-dvh flex-col md:items-center md:justify-center md:bg-sand md:p-5 lg:h-dvh lg:min-h-0 lg:overflow-y-auto">
+        <div className="flex w-full flex-1 flex-col bg-cream md:max-w-[460px] md:flex-none md:rounded-[28px] md:shadow-[0_20px_60px_rgba(74,37,17,0.12)]">
           {children}
         </div>
       </div>
