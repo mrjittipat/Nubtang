@@ -32,3 +32,6 @@ dev-dist
 *.pdf
 public/tesseract
 .vercel
+.env
+.env.*
+!.env.example

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AuthError, useAuth } from '../auth/AuthContext'
 import { BackButton, Button, Field, Mascot, PasswordField } from '../components/ui'
+import { ForgotPasswordSheet } from '../components/ForgotPasswordSheet'
 import { useToast } from '../components/Toast'
 
 export function SocialButtons({ caption }: { caption: string }) {
@@ -34,6 +35,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [forgotOpen, setForgotOpen] = useState(false)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -82,8 +84,8 @@ export default function Login() {
           right={
             <button
               type="button"
-              className="min-h-[32px] font-head text-[15px] font-medium text-rust"
-              onClick={() => toast.show('เดโมนี้ยังรีเซ็ตรหัสผ่านไม่ได้ ลองสมัครบัญชีใหม่นะ')}
+              className="min-h-[32px] cursor-pointer font-head text-[15px] font-medium whitespace-nowrap text-rust"
+              onClick={() => setForgotOpen(true)}
             >
               ลืมรหัสผ่าน?
             </button>
@@ -104,6 +106,18 @@ export default function Login() {
           สมัครสมาชิก
         </Link>
       </p>
+      <ForgotPasswordSheet
+        open={forgotOpen}
+        initialEmail={email}
+        onClose={() => setForgotOpen(false)}
+        onSuccess={(resetEmail) => {
+          setEmail(resetEmail)
+          setPassword('')
+          setError('')
+          setForgotOpen(false)
+          toast.show('รีเซ็ตรหัสผ่านเรียบร้อยแล้ว เข้าสู่ระบบด้วยรหัสใหม่ได้เลย')
+        }}
+      />
     </div>
   )
 }

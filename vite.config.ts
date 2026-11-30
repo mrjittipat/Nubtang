@@ -33,6 +33,7 @@ export default defineConfig({
         globIgnores: ['tesseract/tesseract-core-*.js'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
             // core wasm ของ tesseract: เครื่องหนึ่งใช้แค่ไฟล์เดียว จึง cache ตอนใช้ครั้งแรก
@@ -58,6 +59,11 @@ export default defineConfig({
       },
     }),
   ],
-  server: { host: true },
+  server: {
+    host: true,
+    proxy: {
+      '/api': 'http://localhost:3001',
+    },
+  },
   worker: { format: 'es' },
 })

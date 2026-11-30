@@ -140,3 +140,26 @@ vercel deploy --prod --yes --project nubtung
 ```bash
 git checkout backup/before-restyle
 ```
+
+---
+
+## ตั้งค่าส่งรหัส OTP รีเซ็ตรหัสผ่านเข้า Gmail จริง
+
+หน้าเข้าสู่ระบบ (`/login`) รองรับการกด **ลืมรหัสผ่าน?** เพื่อรับรหัส **OTP 6 หลัก** ทางอีเมลผ่านเซอร์วิส `otp-api` (Node.js + Nodemailer) ใน Docker
+
+1. เปิด **2-Step Verification** ในบัญชี Google ของคุณที่ `https://myaccount.google.com/security`
+2. สร้าง **App Password 16 หลัก** ที่ `https://myaccount.google.com/apppasswords`
+3. คัดลอกไฟล์ `.env.example` เป็น `.env` ที่โฟลเดอร์หลักของโปรเจกต์ แล้วใส่ค่าของคุณ:
+
+```env
+GMAIL_USER=yourname@gmail.com
+GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx
+```
+
+4. รีสตาร์ต Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
+> **หมายเหตุ:** หากยังไม่ได้สร้างไฟล์ `.env` ระบบจะทำงานใน **โหมดทดสอบ (Demo OTP)** โดยแสดงรหัส 6 หลักบนหน้าจอให้ทดสอบรีเซ็ตรหัสผ่านได้ทันที และไฟล์ `.env` ถูกตั้งค่าใน `.gitignore` ไว้แล้วเพื่อไม่ให้รหัสหลุดขึ้น GitHub

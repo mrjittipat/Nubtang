@@ -1,8 +1,20 @@
 services:
+  otp-api:
+    build: ./server
+    image: nubtung-otp-api:latest
+    container_name: nubtung-otp-api
+    environment:
+      PORT: 3001
+      GMAIL_USER: ${GMAIL_USER:-}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
+    restart: unless-stopped
+
   nubtung:
     build: .
     image: nubtung:latest
     container_name: nubtung
+    depends_on:
+      - otp-api
     ports:
       - "8080:80"
     restart: unless-stopped

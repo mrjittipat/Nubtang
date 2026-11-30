@@ -12,6 +12,8 @@ interface AuthValue {
   ready: boolean
   login: (email: string, password: string) => Promise<void>
   register: (nickname: string, email: string, password: string) => Promise<User>
+  hasAccount: (email: string) => Promise<boolean>
+  resetPassword: (email: string, newPassword: string) => Promise<void>
   logout: () => void
 }
 
@@ -87,12 +89,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return u
   }, [])
 
+  const hasAccount = useCallback(async (email: string) => {
+    const e = email.trim().toLowerCase()
+    if (!isValidEmail(e)) return false
+    return (await db.users.where('email').equals(e).count()) > 0
+  }, [])
+
+  const resetPassword = useCallback(async (email: string, newPassword: string) => {
+    const e = email.trim().toLowerCase()
+    if (!isValidEmail(e)) throw new AuthError('รูปแบบอีเมลไม่ถูกต้อง')
+    if (newPassword.length < 8) throw new AuthError('รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร')
+    const u = await db.users.where('email').equals(e).first()
+    if (!u || u.id == null) throw new AuthError('ไม่พบบัญชีอีเมลนี้ในระบบ')
+    const salt = randomSalt()
+    const passwordHash = await hashPassword(newPassword, salt)
+    await db.users.update(u.id, { salt, passwordHash })
+  }, [])
+
   const logout = useCallback(() => {
     writeSession(null)
     setUser(null)
   }, [])
 
-  return <Ctx.Provider value={{ user, ready, login, register, logout }}>{children}</Ctx.Provider>
+  return (
+    <Ctx.Provider value={{ user, ready, login, register, hasAccount, resetPassword, logout }}>
+      {children}
+    </Ctx.Provider>
+  )
 }
 
 export function useAuth() {
