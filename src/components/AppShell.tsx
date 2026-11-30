@@ -92,5 +92,5 @@ export default function AppShell({ tabs = true, dark = false }: { tabs?: boolean
 /** กล่องเนื้อหากลางจอ ใช้ในทุกหน้า */
 export function Page({ children, className = '', width = 'wide' }: { children: ReactNode; className?: string; width?: 'wide' | 'narrow' | 'medium' }) {
   const max = width === 'narrow' ? 'max-w-[520px]' : width === 'medium' ? 'max-w-[920px]' : 'max-w-[1280px]'
-  return <div className={`mx-auto w-full ${max} px-4 md:px-6 lg:px-8 ${className}`}>{children}</div>
+  return <div className={`anim-page-in mx-auto w-full ${max} px-4 md:px-6 lg:px-8 ${className}`}>{children}</div>
 }

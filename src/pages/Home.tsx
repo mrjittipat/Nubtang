@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { ArrowDown, ArrowUp, Bell, ChevronRight, Eye, EyeOff, Mic, ScanLine, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Bell, ChevronRight, Eye, EyeOff, Flame, Mic, ScanLine, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useAuth, useUserId } from '../auth/AuthContext'
 import { db } from '../db/db'
@@ -11,6 +11,7 @@ import { dayKey, greeting, monthKey, relativeDayLabel, startOfDay, thaiDate, tha
 import { fmt, satangToBahtString } from '../lib/money'
 import { parseQuickEntry } from '../lib/quickEntry'
 import { playSound } from '../lib/celebrate'
+import { useAnimatedSatang } from '../components/AnimatedAmount'
 import { usePrivacy } from '../components/PrivacyContext'
 import { useToast } from '../components/Toast'
 import { EmptyState, IconButton, Mascot, ProgressBar } from '../components/ui'
@@ -33,11 +34,12 @@ function getSpeech(): (new () => SpeechRec) | null {
 }
 
 function BigAmount({ satang, className = '' }: { satang: number; className?: string }) {
-  const s = satangToBahtString(Math.abs(satang), 'always')
+  const animated = useAnimatedSatang(satang)
+  const s = satangToBahtString(Math.abs(animated), 'always')
   const [whole, frac] = s.split('.')
   return (
     <p className={`font-head text-[clamp(30px,9vw,44px)] leading-tight font-bold tabular lg:text-[clamp(32px,3.2vw,44px)] ${className}`}>
-      {satang < 0 ? '−' : ''}฿{whole}
+      {animated < 0 ? '−' : ''}฿{whole}
       <span className="text-[0.6em] opacity-80">.{frac}</span>
     </p>
   )
@@ -197,6 +199,21 @@ export default function Home() {
     return g
   }, [filteredTxs, showAll, hasQueryOrFilter])
 
+  // นับสถิติจดต่อเนื่อง (Streak)
+  const streak = useMemo(() => {
+    const days = new Set(txs.map((t) => dayKey(t.date)))
+    if (days.size === 0) return 0
+    const DAY = 86400000
+    let cur = startOfDay(now)
+    if (!days.has(dayKey(cur))) cur -= DAY
+    let count = 0
+    while (days.has(dayKey(cur))) {
+      count++
+      cur -= DAY
+    }
+    return count
+  }, [txs, now])
+
   // น้องกระรอกโต้ตอบ (แตะแล้วพูดแซว/ให้กำลังใจตามข้อมูลจริง)
   const [coachIdx, setCoachIdx] = useState<number | null>(null)
   const [bouncing, setBouncing] = useState(false)
@@ -241,6 +258,15 @@ export default function Home() {
           <p className="text-sm text-muted">{greeting()}</p>
           <p className="truncate font-head text-[24px] leading-tight font-bold text-brand">{user?.nickname ?? 'Nubtung'}</p>
         </div>
+        {streak > 0 && (
+          <span
+            title={`จดบัญชีต่อเนื่อง ${streak} วัน`}
+            className="inline-flex items-center gap-1 rounded-full border border-squirrel/40 bg-squirrel-soft px-3 py-1 font-head text-xs font-semibold text-rust shadow-[0_2px_10px_rgba(232,134,46,0.16)] sm:text-sm"
+          >
+            <Flame size={15} className="fill-squirrel text-squirrel" aria-hidden />
+            {streak} วัน
+          </span>
+        )}
         <span className="hidden rounded-full border border-line/80 bg-card px-3.5 py-1.5 text-sm font-medium text-muted shadow-[0_2px_8px_rgba(74,37,17,0.04)] sm:inline-block">
           {thaiDate(now)}
         </span>

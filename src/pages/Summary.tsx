@@ -22,6 +22,7 @@ export default function Summary() {
   const [month, setMonth] = useState(() => monthKey(Date.now()))
   const [kind, setKind] = useState<'expense' | 'income'>('expense')
   const [openCat, setOpenCat] = useState<number | null>(null)
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null)
   const thisMonth = monthKey(Date.now())
 
   const rows = useMemo(() => spendByCategory(txs, month, kind), [txs, month, kind])
@@ -123,7 +124,14 @@ export default function Summary() {
 
           <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-6">
             <Card className="p-5 md:p-6">
-              <Donut data={chart} centerLabel={kind === 'expense' ? 'ใช้ไปทั้งหมด' : 'รับทั้งหมด'} centerValue={fmt(total)} />
+              <Donut
+                data={chart}
+                activeIndex={hoverIdx}
+                onHover={setHoverIdx}
+                centerLabel={hoverIdx != null && chart[hoverIdx] ? chart[hoverIdx].label : kind === 'expense' ? 'ใช้ไปทั้งหมด' : 'รับทั้งหมด'}
+                centerValue={hoverIdx != null && chart[hoverIdx] ? fmt(chart[hoverIdx].value) : fmt(total)}
+                centerSub={hoverIdx != null && chart[hoverIdx] && total > 0 ? `${Math.round((chart[hoverIdx].value / total) * 100)}%` : undefined}
+              />
               {prevTotal > 0 && diff !== 0 && (
                 <div className={`mt-5 flex items-center gap-3 rounded-[18px] p-3 ${(kind === 'expense') === diff > 0 ? 'bg-income-soft' : 'bg-squirrel-soft'}`}>
                   <Mascot size={48} className="border-2 border-white" />
@@ -154,17 +162,22 @@ export default function Summary() {
 
             <Card className="mt-4 p-4 lg:mt-0 lg:p-5">
               <h2 className="mb-2 font-head text-[17px] font-semibold">แยกตามหมวดหมู่</h2>
-              <ul className="flex flex-col divide-y divide-line/60">
+              <ul className="flex flex-col divide-y divide-line/60" onMouseLeave={() => setHoverIdx(null)}>
                 {rows.map((r, i) => {
                   const c = catMap.get(r.categoryId)
                   const pct = Math.round((r.total / total) * 100)
                   const col = colorOf(i)
+                  const chartIdx = rows.length > 5 && i >= 4 ? 4 : i
+                  const highlighted = hoverIdx === chartIdx
                   return (
                     <li key={r.categoryId}>
                       <button
                         type="button"
                         onClick={() => setOpenCat(r.categoryId)}
-                        className="-mx-2 flex w-[calc(100%+16px)] flex-col gap-1.5 rounded-xl px-2 py-3 text-left transition hover:bg-sand/45"
+                        onMouseEnter={() => setHoverIdx(chartIdx)}
+                        className={`-mx-2 flex w-[calc(100%+16px)] cursor-pointer flex-col gap-1.5 rounded-xl px-2 py-3 text-left transition ${
+                          highlighted ? 'bg-sand/70' : 'hover:bg-sand/45'
+                        }`}
                         aria-label={`${c?.name ?? 'ไม่ระบุหมวด'} ${pct}% ${fmt(r.total)} ดูรายการ`}
                       >
                         <span className="flex w-full items-center gap-2.5">

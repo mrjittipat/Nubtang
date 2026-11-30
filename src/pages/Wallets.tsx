@@ -10,6 +10,7 @@ import { WALLET_STYLE } from '../db/defaults'
 import { useTxActions } from '../db/useTxActions'
 import { fmt, parseBaht, satangToBahtString } from '../lib/money'
 import { triggerCoinBurst } from '../lib/celebrate'
+import { useAnimatedSatang } from '../components/AnimatedAmount'
 import { Icon } from '../components/Icon'
 import { MoneyInput } from '../components/MoneyInput'
 import { usePrivacy } from '../components/PrivacyContext'
@@ -35,6 +36,7 @@ export default function Wallets() {
 
   const balances = useMemo(() => walletBalances(wallets, txs), [wallets, txs])
   const net = useMemo(() => netWorth(wallets, txs), [wallets, txs])
+  const animatedNet = useAnimatedSatang(net)
   const [selected, setSelected] = useState<number | null>(null)
   const sel = wallets.find((w) => w.id === selected) ?? wallets.find((w) => w.type === 'bank') ?? wallets[0]
   const selTxs = useMemo(() => (sel ? txs.filter((t) => t.walletId === sel.id || t.toWalletId === sel.id).slice(0, 30) : []), [txs, sel])
@@ -215,7 +217,7 @@ export default function Wallets() {
                 {hidden ? <EyeOff size={15} aria-hidden /> : <Eye size={15} aria-hidden />}
               </button>
             </div>
-            <p className={`mt-1 truncate font-head text-[clamp(28px,7.5vw,38px)] leading-tight font-bold tabular ${maskCls}`}>{fmt(net)}</p>
+            <p className={`mt-1 truncate font-head text-[clamp(28px,7.5vw,38px)] leading-tight font-bold tabular ${maskCls}`}>{fmt(animatedNet)}</p>
           </div>
           <button
             type="button"
