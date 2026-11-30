@@ -169,6 +169,31 @@
   }
 }
 
+@keyframes login-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.95);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes coin-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
 .anim-toast {
   animation: toast-in 0.2s ease-out;
 }
@@ -184,13 +209,21 @@
 .anim-page-in {
   animation: page-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
+.anim-login-reveal {
+  animation: login-reveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.anim-coin-float {
+  animation: coin-float 2.1s ease-in-out infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .anim-toast,
   .anim-sheet,
   .anim-coin,
   .anim-mascot-bounce,
-  .anim-page-in {
+  .anim-page-in,
+  .anim-login-reveal,
+  .anim-coin-float {
     animation: none;
   }
   .hero-choco::after,
