@@ -51,7 +51,7 @@ export default function App() {
         <ToastProvider>
           <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/welcome" element={<GuestOnly aside={false}><Welcome /></GuestOnly>} />
+            <Route path="/welcome" element={<GuestOnly><Welcome /></GuestOnly>} />
             <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
             <Route path="/register" element={<AuthFrame><Register /></AuthFrame>} />
             <Route element={<RequireAuth><AppShell /></RequireAuth>}>
